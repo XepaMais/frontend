@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import pinIcon from '@/assets/imagens/gerais/PinIcon.png';
 import Modal from '@/compartilhado/componentes/modal/Modal';
 import base from '@/compartilhado/componentes/modal/Modal.module.css';
 import styles from '../estilos/PopUpAdicionarFeira.module.css';
 import { buscarCep, geocodificarEndereco } from '@/compartilhado/servicos/localizacao';
+import { reduzirImagem } from '@/modulos/feirante/servicos/produtosFeirante';
+
+const TAMANHO_MAXIMO_IMAGEM = 30 * 1024 * 1024;
 
 const diasDaSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -44,6 +47,14 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
   const [salvando, setSalvando] = useState(false);
   const [horarioFim, setHorarioFim] = useState(dadosIniciais.horarioFim || '');
   const [funcionarios, setFuncionarios] = useState(funcionariosIniciais(feira));
+  // Foto da feira (opcional): aparece para o consumidor em "Feiras perto de você".
+  const [arquivoFoto, setArquivoFoto] = useState(null);
+  const [previaFoto, setPreviaFoto] = useState(dadosIniciais.imagem || '');
+  const [removerFoto, setRemoverFoto] = useState(false);
+
+  useEffect(() => () => {
+    if (previaFoto.startsWith('blob:')) URL.revokeObjectURL(previaFoto);
+  }, [previaFoto]);
   const estaEditando = modo === 'editar';
 
   // O horário só é salvo quando início e fim foram preenchidos.
@@ -82,12 +93,46 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
     }
   }
 
+  function selecionarFoto(evento) {
+    const arquivo = evento.target.files[0];
+    evento.target.value = '';
+
+    if (!arquivo) return;
+
+    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+      setErro('A foto deve ter no máximo 30 MB.');
+      return;
+    }
+
+    setErro('');
+    setArquivoFoto(arquivo);
+    setRemoverFoto(false);
+    setPreviaFoto(URL.createObjectURL(arquivo));
+  }
+
+  function tirarFoto() {
+    setArquivoFoto(null);
+    setRemoverFoto(true);
+    setPreviaFoto('');
+  }
+
   async function salvar(evento) {
     evento.preventDefault();
 
     if (!rua) {
       setErro('Digite um CEP válido para preencher o endereço.');
       return;
+    }
+
+    // Sem foto nova: mantém a atual (ou nenhuma, se a pessoa tirou).
+    let imagem = removerFoto ? '' : dadosIniciais.imagem || '';
+    if (arquivoFoto) {
+      try {
+        imagem = await reduzirImagem(arquivoFoto);
+      } catch {
+        setErro('Não foi possível ler essa foto. Escolha outro arquivo.');
+        return;
+      }
     }
 
     setErro('');
@@ -119,6 +164,7 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
         horarioInicio,
         horarioFim,
         horario,
+        imagem,
         funcionarios: funcionarios
           .map((funcionario) => funcionario.trim())
           .filter((funcionario) => funcionario !== ''),
@@ -162,6 +208,25 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
             onChange={(evento) => setNome(evento.target.value)}
             required
           />
+        </div>
+
+        <div className={base.campo}>
+          <span className={base.subtitulo}>Foto da Feira (opcional)</span>
+          <div className={styles.uploadFoto}>
+            {previaFoto && <img src={previaFoto} alt="Prévia da foto da feira" className={styles.previaFoto} />}
+            <p>Mostre como é a feira ou a sua barraca. Os consumidores veem essa foto.</p>
+            <div className={styles.botoesFoto}>
+              <label className={styles.botaoFoto}>
+                {previaFoto ? 'Trocar Foto' : 'Adicionar Foto'}
+                <input type="file" name="foto" accept="image/*" onChange={selecionarFoto} hidden />
+              </label>
+              {previaFoto && (
+                <button type="button" className={styles.botaoTirarFoto} onClick={tirarFoto}>
+                  Remover
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className={base.grade}>

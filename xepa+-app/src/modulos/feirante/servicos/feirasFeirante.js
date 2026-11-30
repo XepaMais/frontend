@@ -2,7 +2,7 @@
 // Feirante logado: as feiras ficam na API (/api/feiras/feirante/{idConta}) e aparecem no mapa do consumidor.
 // Modo demonstração: ficam só neste navegador.
 // Nos dois casos uma cópia fica no localStorage, para as telas que leem a lista na hora (produto, frete...).
-import { requisicaoApi, enviarJson, excluirNaApi } from '@/compartilhado/servicos/api';
+import { requisicaoApi, enviarJson, enviarImagem, excluirNaApi, urlDaApi } from '@/compartilhado/servicos/api';
 import { ehDoFeiranteAtual, idFeiranteAtual } from '@/compartilhado/servicos/autenticacao';
 
 const CHAVE_FEIRAS = 'feirasFeirante';
@@ -62,14 +62,17 @@ function paraApi(dados) {
     horarioFim: dados.horarioFim || null,
     latitude: dados.latitude,
     longitude: dados.longitude,
+    // Endereço da foto da feira ("/api/imagens/12"); "" tira a foto; null mantém a atual.
+    imagem: typeof dados.imagem === 'string' ? dados.imagem : null,
     // Quem atende na barraca nessa feira (fica na API e aparece no perfil do feirante).
     funcionarios: (dados.funcionarios || []).filter((nome) => nome && nome.trim()),
   };
 }
 
-// API → formato usado nas telas. Funcionários vêm da API (feiras antigas: da cópia local).
-function daApi(feira, funcionariosAntigos = []) {
+// API → formato usado nas telas. Funcionários e foto vêm da API (feiras antigas: da cópia local).
+function daApi(feira, funcionariosAntigos = [], imagemAntiga = '') {
   const funcionarios = feira.funcionarios?.length ? feira.funcionarios : funcionariosAntigos;
+  const imagem = feira.imagem ? urlDaApi(feira.imagem) : imagemAntiga;
   const inicio = feira.horarioInicio?.slice(0, 5) || '';
   const fim = feira.horarioFim?.slice(0, 5) || '';
   const cep = feira.cep ? `${feira.cep.slice(0, 5)}-${feira.cep.slice(5)}` : '';
@@ -88,6 +91,7 @@ function daApi(feira, funcionariosAntigos = []) {
     horarioInicio: inicio,
     horarioFim: fim,
     horario: inicio && fim ? `${inicio} às ${fim}` : '',
+    imagem: imagem || '',
     funcionarios,
   };
 }
@@ -96,12 +100,22 @@ function funcionariosLocais(id) {
   return carregarFeiras().find((feira) => feira.id === id)?.funcionarios || [];
 }
 
+function imagemLocal(id) {
+  return carregarFeiras().find((feira) => feira.id === id)?.imagem || '';
+}
+
+// Foto nova (data URL) de feirante logado: sobe para a API e fica só o endereço.
+async function comFotoEnviada(dados) {
+  if (!dados.imagem || !dados.imagem.startsWith('data:')) return dados;
+  return { ...dados, imagem: await enviarImagem(dados.imagem) };
+}
+
 // Lista as feiras do feirante (da API quando logado) e atualiza a cópia local.
 export async function buscarMinhasFeiras() {
   if (!estaLogado()) return carregarFeiras();
 
   const lista = await requisicaoApi(caminho());
-  const feiras = lista.map((feira) => daApi(feira, funcionariosLocais(feira.id)));
+  const feiras = lista.map((feira) => daApi(feira, funcionariosLocais(feira.id), imagemLocal(feira.id)));
 
   // Funcionários cadastrados antes (só neste navegador): envia para a API uma vez.
   lista.forEach((feiraApi, indice) => {
@@ -121,8 +135,9 @@ export async function criarFeira(dados) {
     return feira;
   }
 
-  const salva = await enviarJson(caminho(), paraApi(dados));
-  const feira = daApi(salva, dados.funcionarios);
+  const dadosComFoto = await comFotoEnviada(dados);
+  const salva = await enviarJson(caminho(), paraApi(dadosComFoto));
+  const feira = daApi(salva, dados.funcionarios, urlDaApi(dadosComFoto.imagem));
   salvarFeiras([...carregarFeiras(), feira]);
   return feira;
 }
@@ -130,8 +145,10 @@ export async function criarFeira(dados) {
 export async function atualizarFeira(id, dados) {
   let feira;
   if (estaLogado()) {
-    const salva = await enviarJson(caminho(`/${id}`), paraApi(dados), 'PUT');
-    feira = daApi(salva, dados.funcionarios);
+    const dadosComFoto = await comFotoEnviada(dados);
+    const salva = await enviarJson(caminho(`/${id}`), paraApi(dadosComFoto), 'PUT');
+    // Foto removida: não volta para a da cópia local.
+    feira = daApi({ ...salva, imagem: dadosComFoto.imagem ? salva.imagem : null }, dados.funcionarios, urlDaApi(dadosComFoto.imagem));
   } else {
     feira = { ...carregarFeiras().find((item) => item.id === id), ...dados, id };
   }
