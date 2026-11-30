@@ -81,9 +81,9 @@ const SECOES = [
   },
   {
     id: 'xep-ai',
-    titulo: 'Uso da Xepinha.IA',
+    titulo: 'Uso da Xepinha',
     paragrafos: [
-      'A Xepinha.IA é uma assistente virtual que oferece sugestões com base nas informações da sua barraca. As respostas têm caráter informativo e não substituem orientação profissional financeira, contábil ou jurídica.',
+      'A Xepinha é uma assistente virtual que oferece sugestões com base nas informações da sua barraca. As respostas têm caráter informativo e não substituem orientação profissional financeira, contábil ou jurídica.',
     ],
   },
   {

@@ -14,7 +14,7 @@ const RESUMO = {
   },
   crescer: {
     preco: 'R$ 29,90',
-    topicos: ['Tudo do plano Semente', 'Financeiro básico', 'Xepinha.IA'],
+    topicos: ['Tudo do plano Semente', 'Financeiro básico', 'Xepinha'],
   },
   pro: {
     preco: 'R$ 59,90',

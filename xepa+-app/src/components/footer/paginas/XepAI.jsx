@@ -31,9 +31,8 @@ const RECURSOS = [
 function XepAI() {
   return (
     <LayoutFooter
-      titulo={['Conheça', 'a Xepinha.IA']}
+      titulo={['Conheça', 'a Xep.AI (Xepinha)']}
       palavras={[
-        'Xepinha.IA',
         'Xepinha',
         'Assistente da feira',
         'Finanças simples',
@@ -47,13 +46,13 @@ function XepAI() {
           <img
             data-revelar="esquerda"
             src={imagemIA}
-            alt="Ilustração da Xepinha.IA, a assistente virtual do Xepa+"
+            alt="Ilustração da Xepinha, a assistente virtual do Xepa+"
           />
 
           <div data-revelar="direita">
             <h2>Uma ajudante de bolso para a sua barraca</h2>
             <p>
-              A Xepinha.IA é uma inteligência artificial pensada
+              A Xepinha é uma inteligência artificial pensada
               para a rotina da feira. Ela conversa em linguagem simples e usa as informações da sua
               barraca para dar respostas que fazem sentido para o seu dia a dia.
             </p>
@@ -78,7 +77,7 @@ function XepAI() {
       <section className={`${Styles.secao} ${Styles.secaoCreme}`}>
         <div className={Styles.conteudo}>
           <h2 className={Styles.tituloSecao} data-revelar>
-            O que a Xepinha.IA faz por você
+            O que a Xepinha faz por você
           </h2>
           <p className={Styles.subtituloSecao} data-revelar>
             Tudo o que você precisa para tomar decisões melhores, sem planilhas complicadas.
@@ -102,7 +101,7 @@ function XepAI() {
         <h2>
           <Sparkles size={24} aria-hidden="true" /> Pronto para conversar com a Xepinha?
         </h2>
-        <p>Cadastre sua barraca, escolha o plano Broto ou Colheita e comece a usar a Xepinha.IA hoje.</p>
+        <p>Cadastre sua barraca, escolha o plano Broto ou Colheita e comece a usar a Xepinha hoje.</p>
         <div className={Styles.botoes}>
           <Link to="/cadastro/feirante" className={Styles.botao}>
             Cadastrar minha barraca
