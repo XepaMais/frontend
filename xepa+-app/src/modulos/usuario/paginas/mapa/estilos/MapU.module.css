@@ -28,10 +28,155 @@
 
 /* Mapa ocupa o espaço restante */
 .map {
+  position: relative;
   flex: 1;
   width: 100%;
   height: 100%;
   z-index: 1;
+}
+
+/* Botão do balão da feira: abre o endereço no Google Maps */
+.botaoGoogleMaps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #18552f;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.botaoGoogleMaps:hover {
+  background: #287447;
+  color: #ffffff;
+}
+
+.botaoGoogleMaps:focus-visible {
+  outline: 2px solid #f76019;
+  outline-offset: 2px;
+}
+
+/* Lista das feiras mais perto do CEP pesquisado */
+.painelCep {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  width: min(320px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.topoPainelCep {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.topoPainelCep h2 {
+  margin: 0;
+  color: #18552f;
+  font-size: 15px;
+}
+
+.topoPainelCep p {
+  margin: 2px 0 0;
+  color: #666666;
+  font-size: 13px;
+}
+
+.topoPainelCep button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #18552f;
+  cursor: pointer;
+}
+
+.painelCep ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.painelCep li button {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e3ebe5;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #18552f;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.painelCep li button svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #f76019;
+}
+
+.painelCep li button:hover,
+.painelCep li button.feiraAtiva {
+  border-color: #f76019;
+  background: #fff4ee;
+}
+
+.painelCep li button:focus-visible,
+.topoPainelCep button:focus-visible {
+  outline: 2px solid #f76019;
+  outline-offset: 2px;
+}
+
+.painelCep strong {
+  display: block;
+  font-size: 13px;
+}
+
+.painelCep small {
+  display: block;
+  margin-top: 2px;
+  color: #666666;
+  font-size: 12px;
+}
+
+.semFeiras {
+  margin: 0;
+  color: #666666;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .painelCep {
+    top: auto;
+    bottom: 16px;
+    max-height: 40%;
+  }
 }
 
 /* Carregamento centralizado */

@@ -159,7 +159,7 @@ input.campoAutomatico[readonly]:focus {
   gap: 8px;
 }
 
-.botaoFoto,
+.uploadFoto .botaoFoto,
 .botaoTirarFoto {
   padding: 10px 20px;
   border-radius: var(--raio-botao);
@@ -168,12 +168,12 @@ input.campoAutomatico[readonly]:focus {
   cursor: pointer;
 }
 
-.botaoFoto {
+.uploadFoto .botaoFoto {
   background: var(--verde);
   color: var(--branco);
 }
 
-.botaoFoto:hover {
+.uploadFoto .botaoFoto:hover {
   background: #287447;
 }
 
