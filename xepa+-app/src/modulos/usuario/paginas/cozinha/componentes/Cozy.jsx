@@ -13,7 +13,7 @@ const USAR_TOPO_VITRINE = true;
 const categorias = ['Todas', 'Saladas', 'Sopas', 'Doces', 'Sucos', 'Aproveitamento integral', 'Rápidas'];
 
 // Quantas receitas aparecem antes de clicar em "Ver mais receitas".
-const RECEITAS_POR_VEZ = 8;
+const RECEITAS_POR_VEZ = 9;
 
 const iconesCategoria = {
   Todas: Grid2X2,
@@ -180,16 +180,16 @@ function RecipeCard({ receita }) {
         </div>
 
         <div className={Style.cardBody}>
-          <span className={Style.tag}>{receita.categoria}</span>
-          <h3>{receita.nome}</h3>
-
           <div className={Style.meta}>
+            <span className={Style.tag}>{receita.categoria}</span>
             <span>◷ {receita.tempo}</span>
             <span aria-hidden="true">·</span>
             <span>{receita.dificuldade}</span>
           </div>
 
-          <div className={Style.ingredients}>{receita.ingredientes.join(' · ')}</div>
+          <h3>{receita.nome}</h3>
+
+          <p className={Style.descricao}>{receita.descricao || receita.ingredientes.join(' · ')}</p>
           <span className={Style.verReceita}>
             Ver receita <span aria-hidden="true">→</span>
           </span>
