@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listarFeiras } from '@/modulos/usuario/servicos/feiras';
-import { buscarCep, geocodificarEndereco } from '@/compartilhado/servicos/localizacao';
+import { buscarCep, coordenadasDoCep, geocodificarEndereco } from '@/compartilhado/servicos/localizacao';
 import '@/modulos/publico/paginas/inicio/estilos/MapaFeiras.css';
 import Rabisco from '@/modulos/publico/paginas/inicio/componentes/Rabisco.jsx';
 import BarraPesquisa from '@/compartilhado/componentes/barra-pesquisa/BarraPesquisa';
@@ -85,6 +85,8 @@ function MapaFeiras() {
       }
 
       const local =
+        // Posição exata do CEP digitado (as distâncias saem a partir dela).
+        (ehCep ? await coordenadasDoCep(somenteNumeros).catch(() => null) : null) ||
         (await geocodificarEndereco(endereco)) ||
         // Se a rua não for encontrada, tenta só pelo CEP
         (ehCep ? await geocodificarEndereco(`${somenteNumeros}, Brasil`) : null);
