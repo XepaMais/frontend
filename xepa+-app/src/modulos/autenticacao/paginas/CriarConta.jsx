@@ -4,6 +4,7 @@ import { cadastrarConsumidor } from '@/compartilhado/servicos/autenticacao';
 import BotaoVoltar from '@/modulos/autenticacao/paginas/BotaoVoltar';
 import AceiteTermos, { consentimentoDoFormulario } from '@/modulos/autenticacao/paginas/AceiteTermos';
 import Styles from '@/modulos/autenticacao/paginas/estilos/Autenticacao.module.css';
+import CampoSenha from '@/modulos/autenticacao/paginas/CampoSenha';
 
 function CriarConta() {
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ function CriarConta() {
 
           <div className={Styles.campo}>
             <label htmlFor="senha">Senha</label>
-            <input type="password" id="senha" name="senha" required />
+            <CampoSenha id="senha" name="senha" required />
           </div>
 
           <AceiteTermos />

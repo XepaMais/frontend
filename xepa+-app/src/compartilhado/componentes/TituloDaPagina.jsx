@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom';
 const TITULOS = {
   '/': 'Menos desperdício, mais alimento',
   '/sobre-nos': 'Sobre nós',
-  '/xep-ai': 'Xep.AI',
+  '/xep-ai': 'Xepinha.IA',
   '/suporte': 'Suporte',
   '/seja-parceiro': 'Seja um feirante parceiro',
   '/termos-de-uso': 'Termos de uso',

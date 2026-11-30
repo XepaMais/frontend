@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { entrar } from '@/compartilhado/servicos/autenticacao';
 import BotaoVoltar from '@/modulos/autenticacao/paginas/BotaoVoltar';
 import Styles from '@/modulos/autenticacao/paginas/estilos/Autenticacao.module.css';
+import CampoSenha from '@/modulos/autenticacao/paginas/CampoSenha';
 
 function Crumb() {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ function Crumb() {
           <input type="email" id="email" name="email" required />
 
           <label htmlFor="senha">Senha</label>
-          <input type="password" id="senha" name="senha" required />
+          <CampoSenha id="senha" name="senha" required mostrarForca={false} />
 
           <button type="submit" className={Styles.btnEntrar} disabled={carregando}>
             {carregando ? 'Entrando...' : 'Entrar'}

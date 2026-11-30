@@ -10,7 +10,7 @@
 - **Xepa:** produtos que ainda podem ser aproveitados, vendidos em condições especiais no fim da feira para reduzir o desperdício.
 - **Feirante:** cadastra feiras e xepas, conversa com clientes, confirma retiradas e controla as finanças.
 - **Consumidor:** encontra xepas e feiras no mapa, compra pelo app com Pix e retira na feira.
-- **Xep.AI (Xepinha):** assistente virtual para feirantes, disponível só nos planos Broto e Colheita.
+- **Xepinha.IA:** assistente virtual para feirantes, disponível só nos planos Broto e Colheita.
 
 ---
 
@@ -19,7 +19,7 @@
 | Plano | Preço | Comissão por venda pelo app | O que libera |
 |---|---|---|---|
 | Semente | R$ 0,00 | 15% | Cadastro de barraca e feiras, xepas, chat com clientes, perfil básico |
-| Broto | R$ 29,90/mês | 8% | Tudo do Semente + gestão financeira básica (Lucros, Despesas, Sacar) + Xep.AI + suporte via chat |
+| Broto | R$ 29,90/mês | 8% | Tudo do Semente + gestão financeira básica (Lucros, Despesas, Sacar) + Xepinha.IA + suporte via chat |
 | Colheita | R$ 59,90/mês | 5% | Tudo do Broto + Planilhas com download em PDF + suporte prioritário via chat |
 
 - A comissão só vale para vendas de xepa feitas pelo app. Vendas feitas direto na banca não pagam comissão.
@@ -47,7 +47,7 @@ Quando o plano não inclui um recurso, ele aparece com um cadeado no menu. A pá
 - **Feiras:** cadastrar as feiras onde você trabalha.
 - **Financeiro:** só nos planos Broto e Colheita.
 - **Chat:** conversas com clientes.
-- **Xep.AI:** só nos planos Broto e Colheita.
+- **Xepinha.IA:** só nos planos Broto e Colheita.
 
 **Abas dentro de Financeiro:**
 - **Lucros:** planos Broto e Colheita.
