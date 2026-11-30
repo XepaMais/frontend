@@ -236,7 +236,8 @@
   box-sizing: border-box;
 }
 
-.btn_pagar h3 {
+.btn_pagar .textoPagar {
+  display: block;
   margin: 0.5rem 0;
   font-size: var(--fonte-texto);
   font-weight: 600;

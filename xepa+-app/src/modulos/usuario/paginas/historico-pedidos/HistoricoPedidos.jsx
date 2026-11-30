@@ -123,8 +123,8 @@ function HistoricoPedidos() {
                           <strong className={styles.codigo}>{pedido.codigo}</strong>
                           <p>
                             {entrega
-                              ? 'Mostre este código ou o QR Code a quem entregar o pedido.'
-                              : 'Mostre este código ou o QR Code ao feirante para retirar o pedido.'}
+                              ? 'Mostre este código a quem entregar o pedido. Só entregue o código quando receber.'
+                              : 'Mostre este código ao feirante na hora de retirar. Só passe o código quando receber.'}
                           </p>
                         </div>
                       </div>

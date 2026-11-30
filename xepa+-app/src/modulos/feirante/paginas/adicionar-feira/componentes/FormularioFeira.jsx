@@ -251,7 +251,10 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
 
         {funcionarios.map((funcionario, indice) => (
           <div className={base.campo} key={indice}>
-            <label htmlFor={`func${indice}`}>Funcionário{indice > 0 ? ` ${indice + 1}` : ''}</label>
+            {/* Opcional: quem trabalha sozinho não precisa inventar um nome (e o nome aparece no perfil público). */}
+            <label htmlFor={`func${indice}`}>
+              Funcionário{indice > 0 ? ` ${indice + 1}` : ''}{indice === 0 ? ' (opcional)' : ''}
+            </label>
             <div className={styles.linhaFuncionario}>
               <div className={styles.campoComIcone}>
                 <input
@@ -259,7 +262,7 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
                   name="funcionario"
                   value={funcionario}
                   onChange={(evento) => alterarFuncionario(indice, evento.target.value)}
-                  required={indice === 0}
+                  placeholder={indice === 0 ? 'Quem atende com você na barraca' : ''}
                 />
                 {estaEditando && <img src={pinIcon} alt="" aria-hidden="true" />}
               </div>

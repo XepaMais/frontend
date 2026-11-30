@@ -82,8 +82,8 @@ export function SecaoDois() {
       <div className={styles.hero}>
         <div className={styles.textoHero}>
           <h1 className={styles.tituloHero}>
-            Seja bem vindo,
-            <span className={styles.nomeHero}>{perfil.nome}</span>
+            {perfil.nome ? 'Seja bem-vindo,' : 'Seja bem-vindo!'}
+            {perfil.nome && <span className={styles.nomeHero}>{perfil.nome}</span>}
           </h1>
           <p className={styles.chamadaHero}>A feira mais fresca perto da sua casa</p>
           <button type="button" className={styles.botaoVer} onClick={() => navigate('/mapa')}>
