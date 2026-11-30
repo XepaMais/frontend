@@ -1,11 +1,20 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { entrar } from '@/compartilhado/servicos/autenticacao';
-import { carregarPlanoSelecionado } from '@/modulos/feirante/servicos/planoFeirante';
+
+// "/entrar?voltar=/carrinho": depois do login, volta para onde a pessoa estava.
+// Só caminhos internos do site (evita mandar a pessoa para outro site depois do login).
+function destinoSeguro(voltar) {
+  return voltar && voltar.startsWith('/') && !voltar.startsWith('//') && !voltar.includes('\\') ? voltar : null;
+}
+import BotaoVoltar from '@/modulos/autenticacao/paginas/BotaoVoltar';
 import Styles from '@/modulos/autenticacao/paginas/estilos/Autenticacao.module.css';
+import CampoSenha from '@/modulos/autenticacao/paginas/CampoSenha';
 
 function Crumb() {
   const navigate = useNavigate();
+  const [parametros] = useSearchParams();
+  const voltar = destinoSeguro(parametros.get('voltar'));
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
 
@@ -17,11 +26,13 @@ function Crumb() {
 
     try {
       const conta = await entrar({ email: formulario.get('email'), senha: formulario.get('senha') });
-      if (conta.tipo === 'FEIRANTE' && !carregarPlanoSelecionado()) {
-        navigate('/planos', { state: { primeiroAcesso: true } });
-        return;
+      // O plano é escolhido só no cadastro; o login vai direto para a área da conta
+      // (ou de volta ao carrinho, se a pessoa veio de lá para finalizar a compra).
+      if (conta.tipo === 'CONSUMIDOR' && voltar) {
+        navigate(voltar);
+      } else {
+        navigate(conta.tipo === 'FEIRANTE' ? '/feirante' : conta.tipo === 'CONSUMIDOR' ? '/consumidor' : '/');
       }
-      navigate(conta.tipo === 'FEIRANTE' ? '/homeF' : conta.tipo === 'CONSUMIDOR' ? '/homeU' : '/');
     } catch (erroApi) {
       setErro(erroApi.message);
     } finally {
@@ -35,13 +46,15 @@ function Crumb() {
 
       <section className={Styles.ladoForm}>
         <form className={Styles.form} onSubmit={fazerLogin}>
+          <BotaoVoltar destino="/" />
+
           <h1>Entrar na conta</h1>
 
           <label htmlFor="email">Digite seu Email</label>
           <input type="email" id="email" name="email" required />
 
           <label htmlFor="senha">Senha</label>
-          <input type="password" id="senha" name="senha" required />
+          <CampoSenha id="senha" name="senha" required mostrarForca={false} />
 
           <button type="submit" className={Styles.btnEntrar} disabled={carregando}>
             {carregando ? 'Entrando...' : 'Entrar'}
@@ -65,7 +78,7 @@ function Crumb() {
           </button>
 
           <p className={Styles.cadastro}>
-            Ainda não tem conta? <Link to="/OpcaoLogin">Cadastre-se</Link>
+            Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
           </p>
         </form>
       </section>

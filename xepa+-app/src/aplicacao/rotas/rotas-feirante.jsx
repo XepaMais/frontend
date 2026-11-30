@@ -1,26 +1,27 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 
 import RecursoPlano from '@/modulos/feirante/componentes/RecursoPlano';
 
-import HomeFeirante from '@/modulos/feirante/paginas/inicio/Home';
-import Financeiro from '@/modulos/feirante/paginas/financeiro/Financeiro';
-import AddGasto from '@/modulos/feirante/paginas/adicionar-gasto/AddGasto';
-import AdicionarProduto from '@/modulos/feirante/paginas/adicionar-produto/AddProduto';
-import AdicionarFeira from '@/modulos/feirante/paginas/adicionar-feira/AddFeira';
-import HistoricoChat from '@/modulos/feirante/paginas/historico-chat/HistoricoChat';
-import ChatIA from '@/modulos/feirante/paginas/chat-ia/ChatIA';
-import PerfilFeirante from '@/modulos/feirante/paginas/perfil/PerfilFeirante';
-import HistoricoVendas from '@/modulos/feirante/paginas/historico-vendas/HistoricoVendas';
-import HistoricoProdutos from '@/modulos/feirante/paginas/historico-produtos/HistoricoProdutos';
-import DispositivosFeirante from '@/modulos/feirante/paginas/dispositivos/DispositivosFeirante';
-import Planos from '@/modulos/feirante/paginas/planos/Planos';
-import Planilhas from '@/modulos/feirante/paginas/planilhas/Planilhas';
-import Sacar from '@/modulos/feirante/paginas/sacar/Sacar';
-import Mapa from '@/modulos/usuario/paginas/mapa/componentes/MapaU';
+const HomeFeirante = lazy(() => import('@/modulos/feirante/paginas/inicio/Home'));
+const Financeiro = lazy(() => import('@/modulos/feirante/paginas/financeiro/Financeiro'));
+const AddGasto = lazy(() => import('@/modulos/feirante/paginas/adicionar-gasto/AddGasto'));
+const AdicionarProduto = lazy(() => import('@/modulos/feirante/paginas/adicionar-produto/AddProduto'));
+const AdicionarFeira = lazy(() => import('@/modulos/feirante/paginas/adicionar-feira/AddFeira'));
+const HistoricoChat = lazy(() => import('@/modulos/feirante/paginas/historico-chat/HistoricoChat'));
+const ChatIA = lazy(() => import('@/modulos/feirante/paginas/chat-ia/ChatIA'));
+const PerfilFeirante = lazy(() => import('@/modulos/feirante/paginas/perfil/PerfilFeirante'));
+const HistoricoVendas = lazy(() => import('@/modulos/feirante/paginas/historico-vendas/HistoricoVendas'));
+const HistoricoProdutos = lazy(() => import('@/modulos/feirante/paginas/historico-produtos/HistoricoProdutos'));
+const DispositivosFeirante = lazy(() => import('@/modulos/feirante/paginas/dispositivos/DispositivosFeirante'));
+const Planos = lazy(() => import('@/modulos/feirante/paginas/planos/Planos'));
+const Planilhas = lazy(() => import('@/modulos/feirante/paginas/planilhas/Planilhas'));
+const Sacar = lazy(() => import('@/modulos/feirante/paginas/sacar/Sacar'));
+const Mapa = lazy(() => import('@/modulos/usuario/paginas/mapa/componentes/MapaU'));
 
 export const rotasFeirante = [
   <Route key="demo-feirante" path="/demo/feirante" element={<HomeFeirante />} />,
-  <Route key="inicio-feirante" path="/homeF" element={<HomeFeirante />} />,
+  <Route key="inicio-feirante" path="/feirante" element={<HomeFeirante />} />,
   <Route
     key="financeiro"
     path="/financeiro"
@@ -53,8 +54,8 @@ export const rotasFeirante = [
     }
   />,
 
-  <Route key="historico-chat" path="/HistoricoChat" element={<HistoricoChat />} />,
-  <Route key="historico-chat-usuario" path="/HistoricoChatUsuario" element={<HistoricoChat perfil="consumidor" />} />,
+  <Route key="historico-chat" path="/feirante/conversas" element={<HistoricoChat />} />,
+  <Route key="historico-chat-usuario" path="/consumidor/conversas" element={<HistoricoChat perfil="consumidor" />} />,
 
   <Route key="perfil-feirante" path="/perfil-feirante" element={<PerfilFeirante />} />,
   <Route key="historico-vendas" path="/historico-vendas" element={<HistoricoVendas />} />,

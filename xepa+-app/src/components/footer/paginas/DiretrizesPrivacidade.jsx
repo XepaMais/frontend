@@ -16,7 +16,7 @@ const SECOES = [
       'Dados de cadastro: nome, CPF, telefone, data de nascimento, e-mail e senha.',
       'Dados do feirante: matrícula, nome da barraca, feiras em que trabalha, produtos, vendas e gastos registrados.',
       'Dados de localização: usados para mostrar feiras e barracas próximas, apenas quando você autoriza.',
-      'Dados de uso: pedidos, conversas no chat, mensagens enviadas à Xep.AI e dispositivos conectados à conta.',
+      'Dados de uso: pedidos, conversas no chat, mensagens enviadas à Xepinha.IA e dispositivos conectados à conta.',
     ],
   },
   {
@@ -26,7 +26,7 @@ const SECOES = [
       'Criar e manter sua conta e permitir o acesso à plataforma.',
       'Conectar consumidores a feirantes e mostrar feiras e xepas próximas.',
       'Processar pedidos e oferecer os recursos de gestão financeira dos planos.',
-      'Gerar respostas personalizadas da Xep.AI com base nas informações da barraca.',
+      'Gerar respostas personalizadas da Xepinha.IA com base nas informações da barraca.',
       'Enviar avisos importantes sobre a conta, pedidos e mudanças na plataforma.',
       'Melhorar o Xepa+ e prevenir fraudes e usos indevidos.',
     ],

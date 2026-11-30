@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { CAMINHOS_FINANCEIRO } from './caminhosFinanceiro';
 import { BadgeCheck, Lock, Package, Receipt, ShieldCheck, UserRound, Wallet } from 'lucide-react';
 import MenuConta from '@/compartilhado/componentes/conta/MenuConta';
+import { encerrarSessao } from '@/compartilhado/servicos/autenticacao';
 import FotoPerfil from '@/compartilhado/componentes/conta/FotoPerfil';
 import usePerfil from '@/compartilhado/hooks/usePerfil';
 import usePlano from '@/modulos/feirante/hooks/usePlano';
@@ -10,11 +11,11 @@ import styles from './navbarF.module.css';
 import logo from '@/assets/imagens/marca/logo.png';
 
 const links = [
-  { texto: 'Home', destino: '/homeF' },
+  { texto: 'Home', destino: '/feirante' },
   { texto: 'Produtos', destino: '/adicionar-produto' },
   { texto: 'Feiras', destino: '/adicionar-feira' },
   { texto: 'Financeiro', destino: '/financeiro', recurso: 'financeiro' },
-  { texto: 'Chat', destino: '/HistoricoChat' },
+  { texto: 'Chat', destino: '/feirante/conversas' },
   { texto: 'Xepinha', destino: '/chat-ia', recurso: 'ia' },
 ];
 
@@ -54,7 +55,7 @@ export function NavbarF() {
 
   return (
     <header className={styles.navbar}>
-      <Link to="/homeF" className={styles.logo} aria-label="Home do feirante" onClick={fecharMenu}>
+      <Link to="/feirante" className={styles.logo} aria-label="Home do feirante" onClick={fecharMenu}>
         <img src={logo} alt="Logo Xepa+" className={styles.iconeLogo} />
       </Link>
 
@@ -101,7 +102,15 @@ export function NavbarF() {
           </Link>
         ))}
 
-        <Link to="/" className={`${styles.botaoVoltar} ${styles.sairMenu}`} onClick={fecharMenu}>
+        <Link
+          to="/"
+          className={`${styles.botaoVoltar} ${styles.sairMenu}`}
+          onClick={() => {
+            // Menu do celular: "Sair" encerra a sessão de verdade (antes só voltava para o início).
+            encerrarSessao();
+            fecharMenu();
+          }}
+        >
           Sair
         </Link>
       </nav>

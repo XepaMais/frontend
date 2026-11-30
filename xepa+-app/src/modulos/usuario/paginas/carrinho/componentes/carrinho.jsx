@@ -12,8 +12,10 @@ import {
   calcularTotal,
   carregarRecebimento,
   enderecoCompleto,
+  EVENTO_RECEBIMENTO,
   removerDoCarrinho,
   salvarRecebimento,
+  sincronizarRecebimento,
 } from '@/modulos/usuario/servicos/carrinho';
 import { calcularFrete, chaveFrete } from '@/modulos/usuario/servicos/frete';
 import Styles from '../estilos/carrinho.module.css';
@@ -24,6 +26,14 @@ export function Carrinho() {
   const { itens } = useCarrinho();
   const [recebimento, setRecebimento] = useState(carregarRecebimento);
   const [mostrarErros, setMostrarErros] = useState(false);
+
+  // Consumidor logado: traz da conta o endereço de entrega usado em outro aparelho.
+  useEffect(() => {
+    const atualizar = () => setRecebimento(carregarRecebimento());
+    window.addEventListener(EVENTO_RECEBIMENTO, atualizar);
+    sincronizarRecebimento();
+    return () => window.removeEventListener(EVENTO_RECEBIMENTO, atualizar);
+  }, []);
   const entrega = recebimento.tipo === ENTREGA_CASA;
   const enderecoOk = enderecoCompleto(recebimento.endereco);
 
@@ -95,7 +105,7 @@ export function Carrinho() {
             <ShoppingCart size={44} aria-hidden="true" />
             <h2>Seu carrinho está vazio</h2>
             <p>Adicione xepas para retirar na feira ou receber em casa.</p>
-            <Link to="/homeU" className={base.botaoPrincipal}>
+            <Link to="/consumidor" className={base.botaoPrincipal}>
               Ver xepas
             </Link>
           </section>
@@ -115,7 +125,7 @@ export function Carrinho() {
                     <img src={item.imagem || imagemPadrao} alt="" />
                     <div>
                       <h4>
-                        <Link to={`/Verduras?xepa=${item.id}`}>{item.nome}</Link>
+                        <Link to={`/xepa?xepa=${item.id}`}>{item.nome}</Link>
                       </h4>
                       <div className={Styles.quantidade}>
                         <button
@@ -205,7 +215,7 @@ export function Carrinho() {
                 <p>
                   {entrega
                     ? 'Confira o endereço de entrega e mostre o código do pedido ao receber.'
-                    : 'Reveja o endereço das barracas e lembre-se de mostrar o QRCode para retirada do produto.'}
+                    : 'Reveja o endereço das barracas e lembre-se de mostrar o código de retirada (fica em Meus pedidos) ao feirante.'}
                 </p>
               </div>
 
@@ -215,7 +225,7 @@ export function Carrinho() {
                 onClick={irParaPagamento}
                 disabled={entrega && (calculandoFrete || Boolean(frete?.foraDoRaio))}
               >
-                <h3>Pagar</h3>
+                <span className={Styles.textoPagar}>Ir para o pagamento</span>
               </button>
             </aside>
           </div>

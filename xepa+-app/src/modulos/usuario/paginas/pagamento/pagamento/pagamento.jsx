@@ -1,6 +1,6 @@
 import Cadeado from '@/assets/imagens/gerais/cadeado.png';
 import Pix from '@/assets/imagens/gerais/pix.png';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Styles from '../estilos/pagamento.module.css';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ShoppingCart } from 'lucide-react';
@@ -10,9 +10,13 @@ import {
   descreverRecebimento,
   ENTREGA_CASA,
   formatarMoeda,
+  guardarPedidosDaApi,
+  pedidoDaApi,
   registrarPedido,
+  RETIRADA_FEIRA,
 } from '@/compartilhado/servicos/pedidos';
-import { baixarEstoque } from '@/compartilhado/servicos/xepas';
+import { baixarEstoque, ehXepaDaApi, sincronizarXepas } from '@/compartilhado/servicos/xepas';
+import { finalizarCompra, idConsumidorLogado } from '@/modulos/usuario/servicos/consumidorApi';
 import { abrirConversaDoPedido } from '@/compartilhado/servicos/conversas';
 import { registrarVendaNoFinanceiro } from '@/modulos/feirante/servicos/lancamentosFinanceiros';
 import useCarrinho from '@/modulos/usuario/hooks/useCarrinho';
@@ -28,7 +32,14 @@ import { chaveFrete } from '@/modulos/usuario/servicos/frete';
 export default function Pagamento() {
   const navegar = useNavigate();
   const [copiado, setCopiado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  // Trava imediata contra clique duplo (o estado só muda no próximo render).
+  const enviandoRef = useRef(false);
+  const [erro, setErro] = useState('');
   const { itens } = useCarrinho();
+  // Xepas de feirantes reais só podem ser compradas com conta de consumidor: sem login, o pedido
+  // ficaria só neste navegador e o feirante nunca saberia da compra.
+  const precisaEntrar = !idConsumidorLogado() && itens.some(ehXepaDaApi);
   // Forma de recebimento escolhida no carrinho.
   const [recebimento] = useState(() => recebimentoParaPedido(carregarRecebimento()));
   const entrega = recebimento.tipo === ENTREGA_CASA;
@@ -47,9 +58,67 @@ export default function Pagamento() {
 
   const codigoPix = '00020101021226850014BR.GOV.BCB.PIX';
 
-  function confirmarPagamento() {
+  async function confirmarPagamento() {
+    if (enviandoRef.current || precisaEntrar) return;
+    enviandoRef.current = true;
+    setErro('');
+
+    // Consumidor logado: as xepas da API são compradas pela API (um pedido por feirante,
+    // estoque, financeiro do feirante). As do modo demonstração seguem só neste navegador.
+    const itensApi = idConsumidorLogado() ? itens.filter(ehXepaDaApi) : [];
+    const itensLocais = itens.filter((item) => !itensApi.includes(item));
+
+    if (itensApi.length) {
+      setEnviando(true);
+      try {
+        const pedidos = await finalizarCompra({
+          itens: itensApi.map((item) => ({ idXepa: item.id, quantidade: item.quantidade })),
+          recebimento: entrega
+            ? {
+              tipo: ENTREGA_CASA,
+              endereco: recebimento.endereco,
+              fretes: (recebimento.frete?.entregas || []).map(({ feira, valor }) => ({ feira, valor })),
+            }
+            : { tipo: RETIRADA_FEIRA },
+          // A API recalcula com os preços do banco e recusa se não bater com o que a pessoa viu.
+          totalEsperado: Math.round((calcularTotal(itensApi) + taxaDasFeiras(itensApi)) * 100) / 100,
+        });
+        guardarPedidosDaApi(pedidos);
+        // O feirante recebe o pedido no chat (o financeiro dele já foi lançado pela API).
+        pedidos.forEach((pedido) => abrirConversaDoPedido(pedidoDaApi(pedido)));
+        sincronizarXepas();
+      } catch (falha) {
+        setErro(falha.message);
+        setEnviando(false);
+        enviandoRef.current = false;
+        // Preço/estoque mudou: atualiza a vitrine para o carrinho mostrar os valores novos.
+        sincronizarXepas();
+        return;
+      }
+    }
+
+    if (itensLocais.length) {
+      registrarPedidoLocal(itensLocais, itensApi.length ? taxaDasFeiras(itensLocais) : taxaEntrega);
+    }
+
+    limparCarrinho({ enviarParaApi: !itensApi.length });
+    navegar('/historico-pedidos');
+  }
+
+  // Frete só das feiras destes itens (cada feira é uma entrega).
+  function taxaDasFeiras(lista) {
+    if (!entrega) return 0;
+    const feiras = new Set(lista.map((item) => item.feira || item.barraca || 'Feira'));
+
+    return (recebimento.frete?.entregas || [])
+      .filter((entregaFeira) => feiras.has(entregaFeira.feira))
+      .reduce((soma, entregaFeira) => soma + entregaFeira.valor, 0);
+  }
+
+  // Modo demonstração: pedido, chat, financeiro e estoque ficam neste navegador.
+  function registrarPedidoLocal(itensLocais, taxa) {
     const pedido = registrarPedido({
-      itens: itens.map((item) => ({
+      itens: itensLocais.map((item) => ({
         id: item.id,
         idFeirante: item.idFeirante,
         nome: item.nome,
@@ -61,15 +130,13 @@ export default function Pagamento() {
         preco: item.preco,
         imagem: item.imagem || imagemPadrao,
       })),
-      total: totalPedido,
+      total: calcularTotal(itensLocais) + taxa,
       recebimento,
     });
     // O feirante fica sabendo do pedido na hora: chat (Recentes + notificação) e financeiro.
     abrirConversaDoPedido(pedido);
     registrarVendaNoFinanceiro(pedido);
-    baixarEstoque(itens);
-    limparCarrinho();
-    navegar('/historico-pedidos');
+    baixarEstoque(itensLocais);
   }
 
   async function copiarPix() {
@@ -89,7 +156,7 @@ export default function Pagamento() {
           <ShoppingCart size={44} aria-hidden="true" />
           <h2>Seu carrinho está vazio</h2>
           <p>Adicione xepas ao carrinho para realizar o pagamento.</p>
-          <Link to="/homeU" className={base.botaoPrincipal}>
+          <Link to="/consumidor" className={base.botaoPrincipal}>
             Ver xepas
           </Link>
         </section>
@@ -186,13 +253,37 @@ export default function Pagamento() {
                 <span>{formatarMoeda(totalPedido)}</span>
               </div>
 
-              <button
-                type="button"
-                className={Styles.btnConfirmPayment}
-                onClick={confirmarPagamento}
-              >
-                Já fiz o pagamento
-              </button>
+              {/* Fase de testes: o Pix é ilustrativo e nenhum valor é cobrado. */}
+              <p className={Styles.avisoTeste} role="note">
+                <strong>Pagamento de teste:</strong> o Xepa+ está em fase de testes e nenhum valor é
+                cobrado. Não pague este QR Code no app do banco.
+              </p>
+
+              {erro && (
+                <p role="alert" style={{ color: '#c0392b', margin: '0 0 12px' }}>
+                  {erro}
+                </p>
+              )}
+
+              {precisaEntrar ? (
+                <div className={Styles.avisoEntrar} role="alert">
+                  <p>Para comprar xepas das feiras, entre na sua conta de consumidor. Seu carrinho continua salvo.</p>
+                  <Link to="/entrar?voltar=/carrinho" className={Styles.btnConfirmPayment}>
+                    Entrar para finalizar
+                  </Link>
+                  <Link to="/cadastro/consumidor?voltar=/carrinho">Ainda não tenho conta</Link>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className={Styles.btnConfirmPayment}
+                  onClick={confirmarPagamento}
+                  disabled={enviando}
+                  aria-busy={enviando}
+                >
+                  {enviando ? 'Confirmando...' : 'Já fiz o pagamento'}
+                </button>
+              )}
 
               <div className={Styles.secureBadge}>
                 <img src={Cadeado} alt="Ambiente seguro" />

@@ -5,10 +5,12 @@ import { fileURLToPath, URL } from 'node:url';
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Em desenvolvimento, /api vai para o backend na AWS (evita CORS).
+    // Em desenvolvimento, /api vai para o backend na AWS por HTTPS (evita CORS).
+    // ATENÇÃO: esse backend é o de PRODUÇÃO (dados reais). Para testar com a API rodando na sua
+    // máquina, defina API_PROXY_TARGET, ex.: API_PROXY_TARGET=http://localhost:8081 npm run dev
     proxy: {
       '/api': {
-        target: 'http://13.184.82.8:8080',
+        target: process.env.API_PROXY_TARGET || 'https://api.xepamais.com.br',
         changeOrigin: true,
       },
     },

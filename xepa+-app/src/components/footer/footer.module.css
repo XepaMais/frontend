@@ -47,7 +47,8 @@
   margin: 0 0 18px;
   font-size: 0.8rem;
   line-height: 1.6;
-  text-align: justify;
+  /* Alinhado à esquerda: justificado em coluna estreita abria buracos entre as palavras */
+  text-align: left;
 }
 
 .redes {

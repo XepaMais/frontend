@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import BotaoVoltar from '@/modulos/autenticacao/paginas/BotaoVoltar';
 import Styles from '@/modulos/autenticacao/paginas/estilos/Autenticacao.module.css';
+import CampoSenha from '@/modulos/autenticacao/paginas/CampoSenha';
 
 function CriarConta() {
   const navigate = useNavigate();
@@ -8,7 +9,7 @@ function CriarConta() {
   function proximaEtapa(event) {
     event.preventDefault();
     const dados = Object.fromEntries(new FormData(event.target));
-    navigate('/CriarContaF', { state: dados });
+    navigate('/cadastro/feirante/negocio', { state: dados });
   }
 
   return (
@@ -17,7 +18,7 @@ function CriarConta() {
 
       <section className={Styles.ladoForm}>
         <form className={Styles.form} onSubmit={proximaEtapa}>
-          <BotaoVoltar destino="/OpcaoLogin" />
+          <BotaoVoltar destino="/cadastro" />
 
           <h1>Cadastre-se</h1>
 
@@ -38,18 +39,13 @@ function CriarConta() {
           </div>
 
           <div className={Styles.campo}>
-            <label htmlFor="nascimento">Data de Nascimento</label>
-            <input type="date" id="nascimento" name="nascimento" required />
-          </div>
-
-          <div className={Styles.campo}>
             <label htmlFor="email">Email</label>
             <input type="email" id="email" name="email" required />
           </div>
 
           <div className={Styles.campo}>
             <label htmlFor="senha">Senha</label>
-            <input type="password" id="senha" name="senha" required />
+            <CampoSenha id="senha" name="senha" required />
           </div>
 
           <button type="submit" className={Styles.btnEntrar}>
@@ -57,7 +53,7 @@ function CriarConta() {
           </button>
 
           <p className={Styles.cadastro}>
-            Já tem conta? <Link to="/Crumb">Entrar</Link>
+            Já tem conta? <Link to="/entrar">Entrar</Link>
           </p>
         </form>
       </section>
