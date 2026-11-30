@@ -39,11 +39,10 @@ Este repositório guarda o **front-end** do Xepa+: o site que consumidores e fei
 | Biblioteca | Para que serve no Xepa+ |
 | --- | --- |
 | `react-router-dom` | Navegação entre as páginas |
-| `@react-google-maps/api` e `@vis.gl/react-google-maps` | Mapa das feiras e escolha do local ao cadastrar uma feira |
+| `@react-google-maps/api` | Mapa das feiras e escolha do local ao cadastrar uma feira |
 | `@google/model-viewer` | Cesta 3D da página inicial (`public/modelos/cesta-xepa.glb`) |
 | `jspdf` e `jspdf-autotable` | Exportação do histórico financeiro em PDF |
 | `lucide-react` | Ícones |
-| `@number-flow/react` | Números animados nos painéis |
 | `scrollreveal` | Animações ao rolar a página |
 
 **Ferramentas utilizadas:**<br><br>
@@ -128,7 +127,11 @@ Cada plano de feirante libera recursos diferentes, como a Xepinha e a gestão fi
 - **Sem conexão:** a pessoa vê "Sem conexão com o servidor. Verifique sua internet e tente de novo.", e o site não quebra.
 - **Sessão expirada (`401`):** o site sai da conta sozinho e leva para `/entrar`.
 - **Endereço da API:**
-  - o site chama `/api`, e a Vercel repassa por HTTPS para a API na AWS, em `https://api.xepamais.com.br` ([`vercel.json`](xepa+-app/vercel.json)).
+  - em produção, o site chama `/api`, e a Vercel repassa por HTTPS para `https://api.xepamais.com.br` ([`vercel.json`](xepa+-app/vercel.json));
+  - em desenvolvimento, quem repassa é o proxy do Vite ([`vite.config.js`](xepa+-app/vite.config.js)).
+    **Atenção:** por padrão esse proxy aponta para a API de **produção** (dados reais). Para testar com a API
+    rodando na sua máquina, defina `API_PROXY_TARGET` (ex.: `http://localhost:8080`) antes do `npm run dev`
+    e deixe `VITE_API_URL` vazio (ou `/api`). No back-end, inclua a porta do Vite em `APP_CORS_ALLOWED_ORIGINS`.
 
 ## Acessibilidade
 
