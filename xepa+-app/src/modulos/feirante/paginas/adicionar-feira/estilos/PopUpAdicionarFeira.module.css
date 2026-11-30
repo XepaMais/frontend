@@ -124,3 +124,72 @@ input.campoAutomatico[readonly] {
 input.campoAutomatico[readonly]:focus {
   outline: none;
 }
+
+/* Foto da feira (opcional) */
+.uploadFoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1.5px dashed var(--verde);
+  border-radius: var(--raio-botao);
+  text-align: center;
+}
+
+.uploadFoto p {
+  margin: 0;
+  color: var(--cinza);
+  font-size: var(--fonte-legenda);
+}
+
+.previaFoto {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--verde);
+  border-radius: var(--raio-botao);
+}
+
+.botoesFoto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.botaoFoto,
+.botaoTirarFoto {
+  padding: 10px 20px;
+  border-radius: var(--raio-botao);
+  font-size: var(--fonte-pequena);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botaoFoto {
+  background: var(--verde);
+  color: var(--branco);
+}
+
+.botaoFoto:hover {
+  background: #287447;
+}
+
+.botaoFoto:focus-within,
+.botaoTirarFoto:focus-visible {
+  outline: 2px solid var(--limao);
+  outline-offset: 2px;
+}
+
+.botaoTirarFoto {
+  border: 1.5px solid var(--laranja);
+  background: var(--branco);
+  color: var(--laranja);
+}
+
+.botaoTirarFoto:hover {
+  background: var(--laranja);
+  color: var(--branco);
+}
