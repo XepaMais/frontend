@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
 import { listarFeiras } from '@/modulos/usuario/servicos/feiras';
-import { buscarCep, geocodificarEndereco } from '@/compartilhado/servicos/localizacao';
+import { buscarCep, coordenadasDoCep, geocodificarEndereco } from '@/compartilhado/servicos/localizacao';
 import '@/modulos/publico/paginas/inicio/estilos/MapaFeiras.css';
 import Rabisco from '@/modulos/publico/paginas/inicio/componentes/Rabisco.jsx';
 import BarraPesquisa from '@/compartilhado/componentes/barra-pesquisa/BarraPesquisa';
-import MapaFeirasHome from '@/modulos/publico/paginas/inicio/componentes/MapaFeirasHome.jsx';
-
-
 
 const CENTRO_PADRAO = { lat: -23.4669, lng: -46.6869 }; // Brasilândia, São Paulo
 
@@ -88,6 +85,8 @@ function MapaFeiras() {
       }
 
       const local =
+        // Posição exata do CEP digitado (as distâncias saem a partir dela).
+        (ehCep ? await coordenadasDoCep(somenteNumeros).catch(() => null) : null) ||
         (await geocodificarEndereco(endereco)) ||
         // Se a rua não for encontrada, tenta só pelo CEP
         (ehCep ? await geocodificarEndereco(`${somenteNumeros}, Brasil`) : null);
@@ -146,7 +145,13 @@ function MapaFeiras() {
         </div>
 
         <div className="mapa-visual" data-revelar="zoom" style={{ '--atraso': '0.2s' }}>
-                    <MapaFeirasHome centro={centro} feiras={feiras} />
+          <iframe
+            title={`Mapa próximo de ${centro.lat}, ${centro.lng}`}
+            src={`https://maps.google.com/maps?q=${centro.lat},${centro.lng}&output=embed`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
         </div>
 
         <p className="mapa-observacao" aria-live="polite">

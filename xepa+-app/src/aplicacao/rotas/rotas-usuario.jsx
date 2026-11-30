@@ -1,18 +1,16 @@
-import { lazy } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 
-const HomeUsuario = lazy(() => import('@/modulos/usuario/paginas/inicio/Home'));
-const Mapa = lazy(() => import('@/modulos/usuario/paginas/mapa/componentes/MapaU'));
-const DetalheProduto = lazy(() => import('@/modulos/usuario/paginas/detalhe-produto/DetalheProduto'));
+import HomeUsuario from '@/modulos/usuario/paginas/inicio/Home';
+import Mapa from '@/modulos/usuario/paginas/mapa/componentes/MapaU';
+import DetalheProduto from '@/modulos/usuario/paginas/detalhe-produto/DetalheProduto';
 
-const Impacto = lazy(() => import('@/modulos/usuario/paginas/impacto/ImpactoU').then((modulo) => ({ default: modulo.Impacto })));
-const Cozinha = lazy(() => import('@/modulos/usuario/paginas/cozinha/componentes/Cozy'));
-const DetalheReceita = lazy(() => import('@/modulos/usuario/paginas/cozinha/componentes/DetalheReceita'));
-const Pagamento = lazy(() => import('@/modulos/usuario/paginas/pagamento/pagamento/pagamento'));
-const Carrinho = lazy(() => import('@/modulos/usuario/paginas/carrinho/componentes/carrinho').then((modulo) => ({ default: modulo.Carrinho })));
-const Perfil = lazy(() => import('@/modulos/usuario/paginas/perfil/Perfil'));
-const HistoricoPedidos = lazy(() => import('@/modulos/usuario/paginas/historico-pedidos/HistoricoPedidos'));
-const Dispositivos = lazy(() => import('@/modulos/usuario/paginas/dispositivos/Dispositivos'));
+import { Impacto } from '@/modulos/usuario/paginas/impacto/ImpactoU';
+import Cozinha from '@/modulos/usuario/paginas/cozinha/componentes/Cozy';
+import Pagamento from '@/modulos/usuario/paginas/pagamento/pagamento/pagamento';
+import { Carrinho } from '@/modulos/usuario/paginas/carrinho/componentes/carrinho';
+import Perfil from '@/modulos/usuario/paginas/perfil/Perfil';
+import HistoricoPedidos from '@/modulos/usuario/paginas/historico-pedidos/HistoricoPedidos';
+import Dispositivos from '@/modulos/usuario/paginas/dispositivos/Dispositivos';
 
 export const rotasUsuario = [
   <Route key="demo-usuario" path="/demo/consumidor" element={<HomeUsuario />} />,
@@ -23,8 +21,6 @@ export const rotasUsuario = [
 
   <Route key="receitas-usuario" path="/cozinha" element={<Cozinha />} />,
   <Route key="receitas-home" path="/cozinha-home" element={<Cozinha />} />,
-  <Route key="receita-usuario" path="/cozinha/:codigo" element={<DetalheReceita />} />,
-  <Route key="receita-home" path="/cozinha-home/:codigo" element={<DetalheReceita />} />,
 
   <Route key="detalhe-produto" path="/xepa" element={<DetalheProduto />} />,
 

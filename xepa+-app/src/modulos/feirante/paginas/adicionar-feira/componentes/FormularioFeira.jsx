@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import pinIcon from '@/assets/imagens/gerais/PinIcon.png';
 import Modal from '@/compartilhado/componentes/modal/Modal';
 import base from '@/compartilhado/componentes/modal/Modal.module.css';
 import styles from '../estilos/PopUpAdicionarFeira.module.css';
-import { buscarCep, geocodificarEndereco } from '@/compartilhado/servicos/localizacao';
+import { buscarCep, geocodificarEnderecoComNumero } from '@/compartilhado/servicos/localizacao';
+import { reduzirImagem } from '@/modulos/feirante/servicos/produtosFeirante';
+
+const TAMANHO_MAXIMO_IMAGEM = 30 * 1024 * 1024;
 
 const diasDaSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -44,6 +47,14 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
   const [salvando, setSalvando] = useState(false);
   const [horarioFim, setHorarioFim] = useState(dadosIniciais.horarioFim || '');
   const [funcionarios, setFuncionarios] = useState(funcionariosIniciais(feira));
+  // Foto da feira (opcional): aparece para o consumidor em "Feiras perto de você".
+  const [arquivoFoto, setArquivoFoto] = useState(null);
+  const [previaFoto, setPreviaFoto] = useState(dadosIniciais.imagem || '');
+  const [removerFoto, setRemoverFoto] = useState(false);
+
+  useEffect(() => () => {
+    if (previaFoto.startsWith('blob:')) URL.revokeObjectURL(previaFoto);
+  }, [previaFoto]);
   const estaEditando = modo === 'editar';
 
   // O horário só é salvo quando início e fim foram preenchidos.
@@ -82,6 +93,29 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
     }
   }
 
+  function selecionarFoto(evento) {
+    const arquivo = evento.target.files[0];
+    evento.target.value = '';
+
+    if (!arquivo) return;
+
+    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+      setErro('A foto deve ter no máximo 30 MB.');
+      return;
+    }
+
+    setErro('');
+    setArquivoFoto(arquivo);
+    setRemoverFoto(false);
+    setPreviaFoto(URL.createObjectURL(arquivo));
+  }
+
+  function tirarFoto() {
+    setArquivoFoto(null);
+    setRemoverFoto(true);
+    setPreviaFoto('');
+  }
+
   async function salvar(evento) {
     evento.preventDefault();
 
@@ -90,15 +124,32 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
       return;
     }
 
+    // Sem foto nova: mantém a atual (ou nenhuma, se a pessoa tirou).
+    let imagem = removerFoto ? '' : dadosIniciais.imagem || '';
+    if (arquivoFoto) {
+      try {
+        imagem = await reduzirImagem(arquivoFoto);
+      } catch {
+        setErro('Não foi possível ler essa foto. Escolha outro arquivo.');
+        return;
+      }
+    }
+
     setErro('');
     setSalvando(true);
 
     const endereco = `${rua}, ${numero.trim()}`;
-    // Endereço completo para o geocodificador.
-    const enderecoCompleto = [endereco, cidade, 'Brasil'].filter(Boolean).join(', ');
+    const [nomeCidade, uf] = cidade.split(' - ').map((parte) => parte.trim());
 
     try {
-      const localizacao = await geocodificarEndereco(enderecoCompleto);
+      // Vai direto no número informado; sem achar o número, usa o trecho da rua do CEP.
+      const localizacao = await geocodificarEnderecoComNumero({
+        rua,
+        numero: numero.trim(),
+        cidade: nomeCidade,
+        uf,
+        cep,
+      });
 
       if (!localizacao) {
         setErro('Não encontramos esse endereço no mapa. Confira a rua e o CEP.');
@@ -119,6 +170,7 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
         horarioInicio,
         horarioFim,
         horario,
+        imagem,
         funcionarios: funcionarios
           .map((funcionario) => funcionario.trim())
           .filter((funcionario) => funcionario !== ''),
@@ -162,6 +214,25 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
             onChange={(evento) => setNome(evento.target.value)}
             required
           />
+        </div>
+
+        <div className={base.campo}>
+          <span className={base.subtitulo}>Foto da Feira (opcional)</span>
+          <div className={styles.uploadFoto}>
+            {previaFoto && <img src={previaFoto} alt="Prévia da foto da feira" className={styles.previaFoto} />}
+            <p>Mostre como é a feira ou a sua barraca. Os consumidores veem essa foto.</p>
+            <div className={styles.botoesFoto}>
+              <label className={styles.botaoFoto}>
+                {previaFoto ? 'Trocar Foto' : 'Adicionar Foto'}
+                <input type="file" name="foto" accept="image/*" onChange={selecionarFoto} hidden />
+              </label>
+              {previaFoto && (
+                <button type="button" className={styles.botaoTirarFoto} onClick={tirarFoto}>
+                  Remover
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className={base.grade}>
@@ -251,10 +322,7 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
 
         {funcionarios.map((funcionario, indice) => (
           <div className={base.campo} key={indice}>
-            {/* Opcional: quem trabalha sozinho não precisa inventar um nome (e o nome aparece no perfil público). */}
-            <label htmlFor={`func${indice}`}>
-              Funcionário{indice > 0 ? ` ${indice + 1}` : ''}{indice === 0 ? ' (opcional)' : ''}
-            </label>
+            <label htmlFor={`func${indice}`}>Funcionário{indice > 0 ? ` ${indice + 1}` : ''}</label>
             <div className={styles.linhaFuncionario}>
               <div className={styles.campoComIcone}>
                 <input
@@ -262,7 +330,7 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
                   name="funcionario"
                   value={funcionario}
                   onChange={(evento) => alterarFuncionario(indice, evento.target.value)}
-                  placeholder={indice === 0 ? 'Quem atende com você na barraca' : ''}
+                  required={indice === 0}
                 />
                 {estaEditando && <img src={pinIcon} alt="" aria-hidden="true" />}
               </div>

@@ -18,14 +18,4 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
-  {
-    // Arquivos de configuração rodam no Node (ex.: process.env no vite.config.js)
-    files: ['*.config.js'],
-    languageOptions: { globals: globals.node },
-  },
-  {
-    // Listas de rotas: exportam <Route> e páginas carregadas sob demanda (lazy), não componentes.
-    files: ['src/aplicacao/rotas/**/*.jsx'],
-    rules: { 'react-refresh/only-export-components': 'off' },
-  },
 ])

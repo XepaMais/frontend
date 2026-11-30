@@ -106,14 +106,3 @@ b {
 main:focus {
   outline: none;
 }
-
-/* Aviso enquanto a página (carregada sob demanda) chega */
-.carregando-pagina {
-  min-height: 60vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--verde);
-  font-size: var(--fonte-texto);
-  font-weight: 600;
-}

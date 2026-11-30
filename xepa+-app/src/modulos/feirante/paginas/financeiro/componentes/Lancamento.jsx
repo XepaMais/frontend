@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Modal from '@/compartilhado/componentes/modal/Modal';
 import Styles from '@/compartilhado/componentes/modal/Modal.module.css';
 import { dataDeHoje } from '@/compartilhado/servicos/datas';
-import { ORIGENS_RENDA_MANUAIS } from '@/modulos/feirante/servicos/lancamentosFinanceiros';
+import { ORIGENS_RENDA } from '@/modulos/feirante/servicos/lancamentosFinanceiros';
 import CampoFeira from '@/modulos/feirante/componentes/CampoFeira.jsx';
 
 // O formulário só existe com o popup aberto; ao adicionar, usa valores padrão.
@@ -45,7 +45,7 @@ function Lancamento({ lancamento, aoFechar, aoSalvar }) {
             <option value="" disabled>
               Selecione uma opção
             </option>
-            {ORIGENS_RENDA_MANUAIS.map((opcao) => (
+            {ORIGENS_RENDA.map((opcao) => (
               <option key={opcao}>{opcao}</option>
             ))}
           </select>
