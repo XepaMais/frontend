@@ -1,6 +1,6 @@
 import Cadeado from '@/assets/imagens/gerais/cadeado.png';
 import Pix from '@/assets/imagens/gerais/pix.png';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Styles from '../estilos/pagamento.module.css';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ShoppingCart } from 'lucide-react';
@@ -33,8 +33,13 @@ export default function Pagamento() {
   const navegar = useNavigate();
   const [copiado, setCopiado] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  // Trava imediata contra clique duplo (o estado só muda no próximo render).
+  const enviandoRef = useRef(false);
   const [erro, setErro] = useState('');
   const { itens } = useCarrinho();
+  // Xepas de feirantes reais só podem ser compradas com conta de consumidor: sem login, o pedido
+  // ficaria só neste navegador e o feirante nunca saberia da compra.
+  const precisaEntrar = !idConsumidorLogado() && itens.some(ehXepaDaApi);
   // Forma de recebimento escolhida no carrinho.
   const [recebimento] = useState(() => recebimentoParaPedido(carregarRecebimento()));
   const entrega = recebimento.tipo === ENTREGA_CASA;
@@ -54,7 +59,8 @@ export default function Pagamento() {
   const codigoPix = '00020101021226850014BR.GOV.BCB.PIX';
 
   async function confirmarPagamento() {
-    if (enviando) return;
+    if (enviandoRef.current || precisaEntrar) return;
+    enviandoRef.current = true;
     setErro('');
 
     // Consumidor logado: as xepas da API são compradas pela API (um pedido por feirante,
@@ -74,6 +80,8 @@ export default function Pagamento() {
               fretes: (recebimento.frete?.entregas || []).map(({ feira, valor }) => ({ feira, valor })),
             }
             : { tipo: RETIRADA_FEIRA },
+          // A API recalcula com os preços do banco e recusa se não bater com o que a pessoa viu.
+          totalEsperado: Math.round((calcularTotal(itensApi) + taxaDasFeiras(itensApi)) * 100) / 100,
         });
         guardarPedidosDaApi(pedidos);
         // O feirante recebe o pedido no chat (o financeiro dele já foi lançado pela API).
@@ -82,6 +90,9 @@ export default function Pagamento() {
       } catch (falha) {
         setErro(falha.message);
         setEnviando(false);
+        enviandoRef.current = false;
+        // Preço/estoque mudou: atualiza a vitrine para o carrinho mostrar os valores novos.
+        sincronizarXepas();
         return;
       }
     }
@@ -242,20 +253,37 @@ export default function Pagamento() {
                 <span>{formatarMoeda(totalPedido)}</span>
               </div>
 
+              {/* Fase de testes: o Pix é ilustrativo e nenhum valor é cobrado. */}
+              <p className={Styles.avisoTeste} role="note">
+                <strong>Pagamento de teste:</strong> o Xepa+ está em fase de testes e nenhum valor é
+                cobrado. Não pague este QR Code no app do banco.
+              </p>
+
               {erro && (
                 <p role="alert" style={{ color: '#c0392b', margin: '0 0 12px' }}>
                   {erro}
                 </p>
               )}
 
-              <button
-                type="button"
-                className={Styles.btnConfirmPayment}
-                onClick={confirmarPagamento}
-                disabled={enviando}
-              >
-                {enviando ? 'Confirmando...' : 'Já fiz o pagamento'}
-              </button>
+              {precisaEntrar ? (
+                <div className={Styles.avisoEntrar} role="alert">
+                  <p>Para comprar xepas das feiras, entre na sua conta de consumidor. Seu carrinho continua salvo.</p>
+                  <Link to="/entrar?voltar=/carrinho" className={Styles.btnConfirmPayment}>
+                    Entrar para finalizar
+                  </Link>
+                  <Link to="/cadastro/consumidor?voltar=/carrinho">Ainda não tenho conta</Link>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className={Styles.btnConfirmPayment}
+                  onClick={confirmarPagamento}
+                  disabled={enviando}
+                  aria-busy={enviando}
+                >
+                  {enviando ? 'Confirmando...' : 'Já fiz o pagamento'}
+                </button>
+              )}
 
               <div className={Styles.secureBadge}>
                 <img src={Cadeado} alt="Ambiente seguro" />

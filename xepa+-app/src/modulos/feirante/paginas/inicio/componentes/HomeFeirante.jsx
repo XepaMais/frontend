@@ -148,7 +148,7 @@ function HomeFeirante() {
 
           <div className={Styles.banner_texto}>
             <span className={Styles.banner_marca}>{dataDeHoje}</span>
-            <h1 id="banner-titulo">Olá, {primeiroNome}!</h1>
+            <h1 id="banner-titulo">{primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!'}</h1>
             <p>Seja bem-vindo de volta.</p>
             {dadosDoPlano && <p>Plano {dadosDoPlano.nome}</p>}
           </div>

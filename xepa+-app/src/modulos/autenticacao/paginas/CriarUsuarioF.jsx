@@ -39,11 +39,6 @@ function CriarConta() {
           </div>
 
           <div className={Styles.campo}>
-            <label htmlFor="nascimento">Data de Nascimento</label>
-            <input type="date" id="nascimento" name="nascimento" required />
-          </div>
-
-          <div className={Styles.campo}>
             <label htmlFor="email">Email</label>
             <input type="email" id="email" name="email" required />
           </div>

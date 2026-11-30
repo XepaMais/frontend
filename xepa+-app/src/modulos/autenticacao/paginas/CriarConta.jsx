@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { cadastrarConsumidor } from '@/compartilhado/servicos/autenticacao';
 import BotaoVoltar from '@/modulos/autenticacao/paginas/BotaoVoltar';
 import AceiteTermos, { consentimentoDoFormulario } from '@/modulos/autenticacao/paginas/AceiteTermos';
@@ -8,6 +8,9 @@ import CampoSenha from '@/modulos/autenticacao/paginas/CampoSenha';
 
 function CriarConta() {
   const navigate = useNavigate();
+  const [parametros] = useSearchParams();
+  // Veio do pagamento ("Ainda não tenho conta"): depois do cadastro volta para o carrinho.
+  const voltar = parametros.get('voltar') === '/carrinho' ? '/carrinho' : '/consumidor';
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
 
@@ -21,8 +24,9 @@ function CriarConta() {
     Object.assign(dados, consentimentoDoFormulario(formulario));
 
     try {
+      // O cadastro já entra na conta nova (antes voltava para o login sem nenhum aviso).
       await cadastrarConsumidor(dados);
-      navigate('/entrar', { state: { mensagem: 'Conta criada. Entre com seu email e senha.' } });
+      navigate(voltar);
     } catch (erroApi) {
       setErro(erroApi.message);
     } finally {
@@ -54,11 +58,6 @@ function CriarConta() {
               <label htmlFor="telefone">Telefone</label>
               <input type="tel" id="telefone" name="telefone" required />
             </div>
-          </div>
-
-          <div className={Styles.campo}>
-            <label htmlFor="nascimento">Data de Nascimento</label>
-            <input type="date" id="nascimento" name="nascimento" required />
           </div>
 
           <div className={Styles.campo}>

@@ -20,10 +20,13 @@ const DADOS_PESSOAIS = { cpf: '', telefone: '', nascimento: '', email: '', foto:
 
 const CAMPOS_FEIRANTE = ['matricula', 'validade', 'cnpj', 'ccm', 'titular', 'barraca', 'grupo'];
 
+// Sem login e sem ter entrado na demonstração, o nome fica vazio: antes aparecia
+// "Henrique Mazza"/"Fabiane" e o visitante achava que estava logado na conta de outra pessoa.
+// (A demonstração grava os nomes fictícios ao entrar: ver demo/dadosDemo.js.)
 const PERFIS_INICIAIS = {
-  usuario: { nome: 'Henrique Mazza', ...DADOS_PESSOAIS },
+  usuario: { nome: '', ...DADOS_PESSOAIS },
   feirante: {
-    nome: 'Fabiane',
+    nome: '',
     ...DADOS_PESSOAIS,
     matricula: '',
     validade: '',
