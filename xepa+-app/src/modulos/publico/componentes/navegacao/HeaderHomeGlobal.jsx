@@ -6,8 +6,7 @@ function HeaderHomeGlobal() {
 
   const caminhosHome = ['/mapa-home', '/cozinha-home'];
 
-  // Páginas de uma receita (/cozinha-home/bolo-banana) também mostram o cabeçalho do site.
-  if (!caminhosHome.includes(pathname) && !pathname.startsWith('/cozinha-home/')) {
+  if (!caminhosHome.includes(pathname)) {
     return null;
   }
 

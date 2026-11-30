@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom';
 const TITULOS = {
   '/': 'Menos desperdício, mais alimento',
   '/sobre-nos': 'Sobre nós',
-  '/xep-ai': 'Xepinha.IA',
+  '/xep-ai': 'Xep.AI',
   '/suporte': 'Suporte',
   '/seja-parceiro': 'Seja um feirante parceiro',
   '/termos-de-uso': 'Termos de uso',
@@ -54,9 +54,7 @@ function TituloDaPagina() {
 
   useEffect(() => {
     const caminho = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-    // Página de uma receita: o nome certo é colocado pela própria página (DetalheReceita).
-    const ehReceita = /^\/cozinha(-home)?\/[^/]+$/.test(caminho);
-    const titulo = TITULOS[caminho] ?? TITULOS[caminho.toLowerCase()] ?? (ehReceita ? 'Receita' : 'Página não encontrada');
+    const titulo = TITULOS[caminho] ?? TITULOS[caminho.toLowerCase()] ?? 'Página não encontrada';
     document.title = `${titulo} | Xepa+`;
   }, [pathname]);
 

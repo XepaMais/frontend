@@ -19,8 +19,7 @@ function NavbarUsuarioGlobal() {
     '/dispositivos',
   ];
 
-  // Páginas de uma receita (/cozinha/bolo-banana) também mostram o menu do consumidor.
-  if (!caminhosUsuario.includes(pathname) && !pathname.startsWith('/cozinha/')) {
+  if (!caminhosUsuario.includes(pathname)) {
     return null;
   }
 

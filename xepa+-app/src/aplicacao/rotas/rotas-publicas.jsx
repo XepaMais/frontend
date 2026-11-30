@@ -1,14 +1,12 @@
-import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import HomePrincipal from '@/modulos/publico/paginas/inicio/HomePrincipal';
+import SobreNos from '@/modulos/publico/paginas/sobre-nos/SobreNos';
+import XepAI from '@/components/footer/paginas/XepAI';
+import Suporte from '@/components/footer/paginas/Suporte';
+import SejaParceiro from '@/components/footer/paginas/SejaParceiro';
+import TermosDeUso from '@/components/footer/paginas/TermosDeUso';
+import DiretrizesPrivacidade from '@/components/footer/paginas/DiretrizesPrivacidade';
 import PaginaNaoEncontrada from '@/modulos/publico/paginas/nao-encontrada/PaginaNaoEncontrada';
-
-const SobreNos = lazy(() => import('@/modulos/publico/paginas/sobre-nos/SobreNos'));
-const XepAI = lazy(() => import('@/components/footer/paginas/XepAI'));
-const Suporte = lazy(() => import('@/components/footer/paginas/Suporte'));
-const SejaParceiro = lazy(() => import('@/components/footer/paginas/SejaParceiro'));
-const TermosDeUso = lazy(() => import('@/components/footer/paginas/TermosDeUso'));
-const DiretrizesPrivacidade = lazy(() => import('@/components/footer/paginas/DiretrizesPrivacidade'));
 
 export const rotasPublicas = [
   <Route key="inicio" path="/" element={<HomePrincipal />} />,
