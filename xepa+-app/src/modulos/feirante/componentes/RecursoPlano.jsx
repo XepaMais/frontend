@@ -14,7 +14,7 @@ const MENSAGENS = {
     texto: 'Faça upgrade para o plano Colheita para ver o histórico completo e baixar o PDF.',
   },
   ia: {
-    titulo: 'Xepinha.IA não incluída no seu plano',
+    titulo: 'Xepinha não incluída no seu plano',
     texto: 'Faça upgrade para o plano Broto ou Colheita para conversar com a Xepinha.',
   },
 };
