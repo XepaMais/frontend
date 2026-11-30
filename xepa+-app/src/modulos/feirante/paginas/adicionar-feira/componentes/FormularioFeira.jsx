@@ -4,7 +4,7 @@ import pinIcon from '@/assets/imagens/gerais/PinIcon.png';
 import Modal from '@/compartilhado/componentes/modal/Modal';
 import base from '@/compartilhado/componentes/modal/Modal.module.css';
 import styles from '../estilos/PopUpAdicionarFeira.module.css';
-import { buscarCep, geocodificarEndereco } from '@/compartilhado/servicos/localizacao';
+import { buscarCep, geocodificarEnderecoComNumero } from '@/compartilhado/servicos/localizacao';
 import { reduzirImagem } from '@/modulos/feirante/servicos/produtosFeirante';
 
 const TAMANHO_MAXIMO_IMAGEM = 30 * 1024 * 1024;
@@ -139,11 +139,17 @@ function FormularioFeira({ modo, feira, onFechar, onSalvar }) {
     setSalvando(true);
 
     const endereco = `${rua}, ${numero.trim()}`;
-    // Endereço completo para o geocodificador.
-    const enderecoCompleto = [endereco, cidade, 'Brasil'].filter(Boolean).join(', ');
+    const [nomeCidade, uf] = cidade.split(' - ').map((parte) => parte.trim());
 
     try {
-      const localizacao = await geocodificarEndereco(enderecoCompleto);
+      // Vai direto no número informado; sem achar o número, usa o trecho da rua do CEP.
+      const localizacao = await geocodificarEnderecoComNumero({
+        rua,
+        numero: numero.trim(),
+        cidade: nomeCidade,
+        uf,
+        cep,
+      });
 
       if (!localizacao) {
         setErro('Não encontramos esse endereço no mapa. Confira a rua e o CEP.');
