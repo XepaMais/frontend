@@ -16,6 +16,10 @@ export const ORIGENS_RENDA = [
   'Outros',
 ];
 
+// Vendas pelo app entram sozinhas (com o pedido) e formam o saldo de saque: não podem ser lançadas à mão.
+export const ORIGEM_VENDA_APP = 'Venda de xepa pelo Xepa+';
+export const ORIGENS_RENDA_MANUAIS = ORIGENS_RENDA.filter((origem) => origem !== ORIGEM_VENDA_APP);
+
 export const FILTROS_RENDA_VAZIOS = { origem: '', ordemValor: '' };
 
 export function carregarLancamentosFinanceiros() {

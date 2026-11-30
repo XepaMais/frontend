@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { CAMINHOS_FINANCEIRO } from './caminhosFinanceiro';
 import { BadgeCheck, Lock, Package, Receipt, ShieldCheck, UserRound, Wallet } from 'lucide-react';
 import MenuConta from '@/compartilhado/componentes/conta/MenuConta';
+import { encerrarSessao } from '@/compartilhado/servicos/autenticacao';
 import FotoPerfil from '@/compartilhado/componentes/conta/FotoPerfil';
 import usePerfil from '@/compartilhado/hooks/usePerfil';
 import usePlano from '@/modulos/feirante/hooks/usePlano';
@@ -101,7 +102,15 @@ export function NavbarF() {
           </Link>
         ))}
 
-        <Link to="/" className={`${styles.botaoVoltar} ${styles.sairMenu}`} onClick={fecharMenu}>
+        <Link
+          to="/"
+          className={`${styles.botaoVoltar} ${styles.sairMenu}`}
+          onClick={() => {
+            // Menu do celular: "Sair" encerra a sessão de verdade (antes só voltava para o início).
+            encerrarSessao();
+            fecharMenu();
+          }}
+        >
           Sair
         </Link>
       </nav>

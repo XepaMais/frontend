@@ -45,6 +45,9 @@ function MenuConta({ nome, itens, className = '', children }) {
         type="button"
         className={styles.gatilho}
         aria-expanded={aberto}
+        aria-haspopup="true"
+        // A foto é decorativa e o nome some em telas menores: o leitor de tela precisa deste nome.
+        aria-label={nome ? `Menu da conta de ${nome}` : 'Menu da conta'}
         onClick={() => setAberto(!aberto)}
       >
         {children}
@@ -52,7 +55,7 @@ function MenuConta({ nome, itens, className = '', children }) {
 
       {aberto && (
         <div className={styles.popup}>
-          <p className={styles.saudacao}>Olá, {nome}</p>
+          <p className={styles.saudacao}>{nome ? `Olá, ${nome}` : 'Olá!'}</p>
 
           {itens.map((item) => (
             <Link key={item.destino} to={item.destino} className={styles.item} onClick={fechar}>

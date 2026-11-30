@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { EVENTO_SESSAO_EXPIRADA } from './compartilhado/servicos/api';
 
@@ -19,6 +19,15 @@ import HeaderHomeGlobal from './modulos/publico/componentes/navegacao/HeaderHome
 import NavbarFeiranteGlobal from './modulos/feirante/componentes/navegacao/NavbarFeiranteGlobal';
 import NavbarUsuarioGlobal from './modulos/usuario/componentes/navegacao/NavbarUsuarioGlobal';
 
+// As páginas são baixadas só quando abertas (rotas com lazy): enquanto chegam, mostra este aviso.
+function CarregandoPagina() {
+  return (
+    <main className="carregando-pagina" role="status" aria-live="polite">
+      Carregando...
+    </main>
+  );
+}
+
 function Layout() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
@@ -32,7 +41,11 @@ function Layout() {
 
   // O painel admin ocupa a tela toda, sem cabeçalhos e rodapé do site.
   if (pathname.toLowerCase().startsWith('/admin')) {
-    return <Routes>{rotasAdmin}</Routes>;
+    return (
+      <Suspense fallback={<CarregandoPagina />}>
+        <Routes>{rotasAdmin}</Routes>
+      </Suspense>
+    );
   }
 
   return (
@@ -43,13 +56,15 @@ function Layout() {
       <HeaderHomeGlobal />
       <NavbarFeiranteGlobal />
       <NavbarUsuarioGlobal />
-      <Routes>
-        {rotasAntigas}
-        {rotasAutenticacao}
-        {rotasFeirante}
-        {rotasUsuario}
-        {rotasPublicas}
-      </Routes>
+      <Suspense fallback={<CarregandoPagina />}>
+        <Routes>
+          {rotasAntigas}
+          {rotasAutenticacao}
+          {rotasFeirante}
+          {rotasUsuario}
+          {rotasPublicas}
+        </Routes>
+      </Suspense>
 
       <Footer />
     </div>

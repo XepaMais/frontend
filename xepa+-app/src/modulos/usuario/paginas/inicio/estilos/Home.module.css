@@ -1,20 +1,3 @@
-/* Saudação */
-.saudacao {
-  width: 100%;
-  max-width: var(--largura-pagina);
-  margin: 0 auto;
-  padding: var(--espaco-topo) var(--margem-lateral) 24px;
-}
-
-.saudacao h1 {
-  margin: 0;
-  color: var(--verde);
-  font-size: var(--fonte-titulo-pagina);
-  font-weight: 700;
-  line-height: 1.2;
-  word-break: break-word;
-}
-
 /* Busca e categorias */
 .secaoBoasVindas {
   display: flex;
@@ -278,73 +261,171 @@
   background: #eaf2ec;
 }
 
-/* Banner */
-.secaoContainer {
+/* Banner (hero) */
+.secaoHero {
   width: 100%;
   max-width: var(--largura-pagina);
   margin: 0 auto;
-  padding: 0 var(--margem-lateral) 32px;
+  padding: var(--espaco-topo) var(--margem-lateral) 32px;
 }
 
-.cardBanner {
-  display: flex;
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(320px, 40%) minmax(0, 1fr);
+  min-height: 360px;
   overflow: hidden;
-  border-radius: var(--raio-card);
-  background: var(--verde);
-  color: var(--branco);
 }
 
-.conteudoEsquerda {
+/* Área das frutas: colada na borda direita, avança por trás do fim do texto */
+.campoFrutas {
+  position: absolute;
+  /* começa um pouco antes do fim da coluna de texto; o fade cobre essa faixa */
+  inset: 0 0 0 calc(max(320px, 40%) - 48px);
+  container-type: size;
+  pointer-events: none;
+  /* escala da composição: 1% da altura do banner (reduzida no celular) */
+  --unidade: 1cqh;
+  --desloc-y: 0px;
+  /* Transição suave entre as frutas e o texto */
+  mask-image: linear-gradient(to left, #000 62%, transparent 98%);
+}
+
+.fruta {
+  position: absolute;
+  right: calc(var(--x) * var(--unidade));
+  top: calc(var(--y) * var(--unidade) + var(--desloc-y));
+  width: calc(var(--d) * var(--unidade));
+  height: calc(var(--d) * var(--unidade));
+  object-fit: contain;
+  transform: translate(50%, -50%) rotate(var(--r));
+  filter: drop-shadow(0 6px 10px rgba(24, 85, 47, 0.16));
+  user-select: none;
+}
+
+.textoHero {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: 12px;
-  padding: 32px;
+  padding: 32px 8px 32px 0;
 }
 
-.tituloBanner {
+.tituloHero {
+  display: flex;
+  flex-direction: column;
   margin: 0;
+  color: var(--limao);
+  font-size: var(--fonte-titulo-pagina);
+  font-weight: 700;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.nomeHero {
+  color: var(--laranja);
+}
+
+.chamadaHero {
+  margin: 4px 0 0;
+  color: var(--verde);
   font-size: var(--fonte-titulo-secao);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
-.subtitulo {
+.apoioHero {
+  max-width: 34ch;
   margin: 0;
-  font-size: var(--fonte-texto);
+  color: var(--cinza);
+  font-size: var(--fonte-pequena);
   line-height: 1.5;
 }
 
 .botaoVer {
   min-height: 44px;
-  padding: 8px 20px;
+  margin-top: 8px;
+  padding: 10px 24px;
   border: 0;
   border-radius: var(--raio-botao);
-  background: var(--limao);
-  color: var(--verde);
+  background: var(--laranja);
+  color: var(--branco);
   font-size: var(--fonte-pequena);
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .botaoVer:hover {
-  background: #7f9e00;
-  color: var(--branco);
+  background: #d94e0c;
 }
 
-.conteudoDireita {
-  display: flex;
-  flex: 1;
-  min-width: 0;
+.botaoVer:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
 }
 
-.imagemFeira {
-  width: 100%;
-  height: 260px;
-  object-fit: cover;
-  mask-image: linear-gradient(to left, black 70%, transparent 100%);
+@media (max-width: 960px) {
+  /* Celular e tablet: texto continua ao lado das frutas, com a coluna de texto mais larga */
+  .hero {
+    grid-template-columns: minmax(0, 56%) minmax(0, 1fr);
+    min-height: 280px;
+  }
+
+  .campoFrutas {
+    inset: 0 0 0 44%;
+    mask-image: linear-gradient(to left, #000 55%, transparent 98%);
+  }
+
+  .textoHero {
+    gap: 10px;
+    padding: 24px 4px 24px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    grid-template-columns: minmax(0, 60%) minmax(0, 1fr);
+    min-height: 240px;
+  }
+
+  .campoFrutas {
+    inset: 0 0 0 46%;
+    /* frutas menores e centralizadas na altura, para caber mais da composição */
+    --unidade: 0.62cqh;
+    --desloc-y: 19cqh;
+    /* a faixa sob o fim do texto fica totalmente transparente */
+    mask-image: linear-gradient(to right, transparent 26%, #000 64%);
+  }
+
+  .textoHero {
+    gap: 8px;
+    padding: 16px 0;
+  }
+
+  .tituloHero {
+    font-size: 1.375rem;
+  }
+
+  .chamadaHero {
+    margin-top: 2px;
+    font-size: 1rem;
+  }
+
+  .apoioHero {
+    font-size: var(--fonte-legenda);
+  }
+
+  .botaoVer {
+    margin-top: 4px;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
 }
 
 /* Feiras */
@@ -466,7 +547,6 @@
     right: -8px;
   }
 
-  .cardBanner,
   .cardFeira {
     flex-direction: column;
   }
@@ -479,14 +559,5 @@
     width: 100%;
     min-height: 0;
     height: 140px;
-  }
-
-  .conteudoEsquerda {
-    padding: 24px;
-  }
-
-  .imagemFeira {
-    height: 180px;
-    mask-image: none;
   }
 }

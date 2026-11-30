@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { ExternalLink, MapPin, X } from 'lucide-react'
-import { GoogleMap, useJsApiLoader, Marker, InfoWindow } from '@react-google-maps/api'
+import { GoogleMap, useJsApiLoader, MarkerF, InfoWindowF } from '@react-google-maps/api'
 import Styles from '../estilos/MapU.module.css'
 import Modal from '@/compartilhado/componentes/modal/Modal'
 import logoXepa from '@/assets/imagens/gerais/logo-colorida.png'
@@ -171,6 +171,23 @@ function MapPage() {
   // (ao abrir o mapa, ao voltar para a aba e a cada minuto com a tela aberta).
   const [feiras, setFeiras] = useState([]);
 
+  // Mapa do Google (para enquadrar as feiras) e se a pessoa já mexeu nele (busca ou arrastar).
+  const [mapa, setMapa] = useState(null);
+  const pessoaMexeu = useRef(false);
+
+  // Ao abrir, enquadra todas as feiras (e a posição do usuário) para os marcadores ficarem à vista.
+  // Depois que a pessoa busca ou arrasta o mapa, não mexe mais.
+  useEffect(() => {
+    if (!mapa || pessoaMexeu.current || feiras.length === 0) return;
+
+    const limites = new window.google.maps.LatLngBounds();
+    feiras.forEach((feira) => limites.extend(feira.position));
+    if (userPosition) limites.extend(userPosition);
+    mapa.fitBounds(limites, 60);
+    // Só uma feira: não deixa o zoom chegar perto demais.
+    if (feiras.length === 1 && !userPosition) mapa.setZoom(15);
+  }, [mapa, feiras.length, userPosition]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     let ativo = true;
     let jaAvisou = false;
@@ -263,6 +280,7 @@ function MapPage() {
           posicao: null,
           feiras: daCidade.slice(0, FEIRAS_PERTO_DO_CEP),
         });
+        pessoaMexeu.current = true;
         setMapCenter(daCidade[0].position);
         setFeiraSelecionada(daCidade[0]);
         return;
@@ -285,6 +303,7 @@ function MapPage() {
       .sort((a, b) => a.distancia - b.distancia)
       .slice(0, FEIRAS_PERTO_DO_CEP);
 
+    pessoaMexeu.current = true;
     setResultadoCep({ titulo, regiao, posicao, feiras: maisPerto });
     setMapCenter(posicao);
     // Já abre a feira mais perto do lugar digitado.
@@ -330,6 +349,7 @@ function MapPage() {
     }
 
     // Feira nova que ainda não estava no mapa: entra agora.
+    pessoaMexeu.current = true;
     setFeiras((atuais) => (atuais.some((feira) => feira.id === encontrada.id) ? atuais : [...atuais, encontrada]));
     // Lista as outras feiras com a distância a partir da feira digitada.
     mostrarFeirasPerto(encontrada.position, encontrada.nome, '');
@@ -337,6 +357,7 @@ function MapPage() {
   };
 
   const escolherFeira = (feira) => {
+    pessoaMexeu.current = true;
     setMapCenter(feira.position);
     setFeiraSelecionada(feira);
   };
@@ -362,10 +383,13 @@ function MapPage() {
             mapContainerStyle={{ width: '100%', height: '100%' }}
             center={mapCenter}
             zoom={14}
+            onLoad={setMapa}
+            onUnmount={() => setMapa(null)}
+            onDragStart={() => { pessoaMexeu.current = true; }}
           >
             {/* Marcador do usuário (só se aceitar a localização) */}
             {userPosition && (
-              <Marker
+              <MarkerF
                 position={userPosition}
                 title="Você está aqui"
                 icon={{
@@ -382,12 +406,12 @@ function MapPage() {
 
             {/* Local do CEP pesquisado */}
             {resultadoCep?.posicao && (
-              <Marker position={resultadoCep.posicao} title={`Você pesquisou: ${resultadoCep.titulo}`} />
+              <MarkerF position={resultadoCep.posicao} title={`Você pesquisou: ${resultadoCep.titulo}`} />
             )}
 
             {/* Marcadores das feiras */}
             {feiras.map((feira) => (
-              <Marker
+              <MarkerF
                 key={feira.id}
                 position={feira.position}
                 title={feira.nome}
@@ -401,7 +425,7 @@ function MapPage() {
             ))}
 
             {feiraSelecionada && (
-              <InfoWindow
+              <InfoWindowF
                 position={feiraSelecionada.position}
                 onCloseClick={() => setFeiraSelecionada(null)}
               >
@@ -422,7 +446,7 @@ function MapPage() {
                     Abrir no Google Maps
                   </a>
                 </div>
-              </InfoWindow>
+              </InfoWindowF>
             )}
           </GoogleMap>
         ) : (

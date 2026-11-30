@@ -27,7 +27,7 @@ export const PLANOS = [
     beneficios: [
       'Comissão de 8% sobre as vendas',
       'Recursos básicos de gestão financeira',
-      'Acesso ao Xep.AI',
+      'Acesso à Xepinha.IA',
       'Suporte via chat',
     ],
   },
@@ -42,7 +42,7 @@ export const PLANOS = [
     beneficios: [
       'Comissão de 5% sobre as vendas',
       'Gestão financeira completa',
-      'Acesso ao Xep.AI',
+      'Acesso à Xepinha.IA',
       'Suporte prioritário via chat',
     ],
   },

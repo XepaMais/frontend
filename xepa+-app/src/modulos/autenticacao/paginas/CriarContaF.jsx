@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { cadastrarFeirante, entrar } from '@/compartilhado/servicos/autenticacao';
+import { cadastrarFeirante } from '@/compartilhado/servicos/autenticacao';
 import AceiteTermos, { consentimentoDoFormulario } from '@/modulos/autenticacao/paginas/AceiteTermos';
 import BotaoVoltar from '@/modulos/autenticacao/paginas/BotaoVoltar';
 import Styles from '@/modulos/autenticacao/paginas/estilos/Autenticacao.module.css';
@@ -29,9 +29,8 @@ function CriarContaF() {
 
     try {
       if (!cadastro.email) throw new Error('Volte à etapa anterior e preencha os dados da conta.');
+      // O cadastro já entra na conta nova; segue para a escolha do plano.
       await cadastrarFeirante(cadastro);
-      // Já entra na conta nova e segue para a escolha do plano.
-      await entrar({ email: cadastro.email, senha: cadastro.senha });
       navigate('/planos', { state: { primeiroAcesso: true } });
     } catch (erroApi) {
       setErro(erroApi.message);
@@ -55,10 +54,6 @@ function CriarContaF() {
               <label htmlFor="matricula">Matrícula</label>
               <input type="text" id="matricula" name="matricula" required />
             </div>
-            <div className={Styles.campo}>
-              <label htmlFor="validade">Validade</label>
-              <input type="text" id="validade" name="validade" required />
-            </div>
           </div>
 
           <div className={Styles.linha}>
@@ -70,11 +65,6 @@ function CriarContaF() {
               <label htmlFor="ccm">CCM</label>
               <input type="text" id="ccm" name="ccm" required />
             </div>
-          </div>
-
-          <div className={Styles.campo}>
-            <label htmlFor="titular">Titular</label>
-            <input type="text" id="titular" name="titular" required />
           </div>
 
           <div className={Styles.campo}>
