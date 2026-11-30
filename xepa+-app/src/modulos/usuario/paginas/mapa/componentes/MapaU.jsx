@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { ExternalLink, MapPin, X } from 'lucide-react'
 import { GoogleMap, useJsApiLoader, Marker, InfoWindow } from '@react-google-maps/api'
 import Styles from '../estilos/MapU.module.css'
 import Modal from '@/compartilhado/componentes/modal/Modal'
@@ -10,6 +11,66 @@ import { buscarCep, geocodificarEndereco } from '@/compartilhado/servicos/locali
 import { carregarTodasFeiras } from '@/modulos/feirante/servicos/feirasFeirante'
 
 const NOMES_DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+// Quantas feiras aparecem na lista "Feiras perto de".
+const FEIRAS_PERTO_DO_CEP = 5;
+
+// Link do Google Maps com o endereço da feira (abre o app no celular).
+function linkGoogleMaps(feira) {
+  const parametros = new URLSearchParams({ api: '1', query: feira.enderecoCompleto || feira.nome });
+  return `https://www.google.com/maps/search/?${parametros}`;
+}
+
+// Distância em linha reta (Haversine), em km.
+function distanciaKm(a, b) {
+  const rad = (grau) => (grau * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+function formatarDistancia(km) {
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  return `${km.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`;
+}
+
+// Geocodificador do Google (quando o mapa já carregou). Se a chave não permitir, devolve null.
+async function geocodificarNoGoogle(endereco) {
+  if (!window.google?.maps?.Geocoder) return null;
+  try {
+    const { results } = await new window.google.maps.Geocoder().geocode({ address: endereco, region: 'br' });
+    if (!results[0]) return null;
+    const local = results[0].geometry.location;
+    return { latitude: local.lat(), longitude: local.lng() };
+  } catch {
+    return null;
+  }
+}
+
+async function geocodificarSemErro(endereco) {
+  try {
+    return await geocodificarEndereco(endereco);
+  } catch {
+    return null;
+  }
+}
+
+// Posição do CEP: tenta o CEP no Google, depois rua, bairro e, por último, a cidade.
+async function localizarCep(cep, dados) {
+  const tentativas = [
+    () => geocodificarNoGoogle(`${cep.slice(0, 5)}-${cep.slice(5)}, Brasil`),
+    () => geocodificarSemErro([dados.logradouro, dados.bairro, dados.cidade, dados.uf].filter(Boolean).join(', ')),
+    () => geocodificarSemErro([dados.bairro, dados.cidade, dados.uf].filter(Boolean).join(', ')),
+    () => geocodificarSemErro([dados.cidade, dados.uf].filter(Boolean).join(', ')),
+  ];
+
+  for (const tentar of tentativas) {
+    const local = await tentar();
+    if (local) return local;
+  }
+  return null;
+}
 
 // De quanto em quanto tempo o mapa busca feiras novas enquanto está aberto.
 const ATUALIZAR_A_CADA_MS = 60000;
@@ -24,6 +85,7 @@ function feiraLocalParaMapa(feira) {
     id: `local-${feira.id}`,
     nome: feira.nome,
     descricao: [feira.endereco || feira.rua, feira.cidade].filter(Boolean).join(' - '),
+    enderecoCompleto: [feira.endereco || feira.rua, feira.cidade, feira.cep, 'Brasil'].filter(Boolean).join(', '),
     dias: (feira.dias || []).length === 7 ? 'Todos os dias' : (feira.dias || []).join(', '),
     horario: feira.horario || '',
     position: { lat: Number(feira.latitude), lng: Number(feira.longitude) },
@@ -53,6 +115,12 @@ function feiraParaMapa(feira) {
     id: feira.id,
     nome: feira.nome,
     descricao: [feira.endereco, feira.cidade].filter(Boolean).join(' - '),
+    enderecoCompleto: [
+      [feira.endereco, feira.numero].filter(Boolean).join(', '),
+      [feira.cidade, feira.uf].filter(Boolean).join(' - '),
+      feira.cep,
+      'Brasil',
+    ].filter(Boolean).join(', '),
     dias: dias.length === 7 ? 'Todos os dias' : dias.join(', '),
     horario: inicio && fim ? `${inicio} às ${fim}` : '',
     position: { lat: Number(feira.latitude), lng: Number(feira.longitude) },
@@ -70,6 +138,8 @@ function MapPage() {
   const [busca, setBusca] = useState('');
   const [aviso, setAviso] = useState('');
   const [feiraSelecionada, setFeiraSelecionada] = useState(null);
+  // Resultado da busca por CEP: onde fica o CEP e as feiras mais perto dele.
+  const [resultadoCep, setResultadoCep] = useState(null);
 
   // O centro do mapa começa na posição padrão, mas mudará para a do usuário
   const [mapCenter, setMapCenter] = useState({
@@ -159,19 +229,33 @@ function MapPage() {
         return;
       }
 
-      const endereco = [dados.logradouro, dados.bairro, dados.cidade, dados.uf].filter(Boolean).join(', ');
-      const local =
-        (await geocodificarEndereco(endereco)) ||
-        // Se a rua não for encontrada, tenta pelo bairro e cidade.
-        (await geocodificarEndereco([dados.bairro, dados.cidade, dados.uf].filter(Boolean).join(', ')));
+      const regiao = [dados.bairro, dados.cidade].filter(Boolean).join(', ') || valor;
+      const local = await localizarCep(valor, dados);
 
       if (!local) {
-        setAviso('Não conseguimos achar este CEP no mapa. Tente outro.');
+        // Sem posição: mostra as feiras da mesma cidade, se houver.
+        const cidade = normalizar(dados.cidade || '');
+        const daCidade = cidade ? feiras.filter((feira) => normalizar(feira.descricao).includes(cidade)) : [];
+        if (daCidade.length === 0) {
+          setAviso('Não conseguimos achar este CEP no mapa. Tente outro.');
+          return;
+        }
+        setResultadoCep({ regiao, posicao: null, feiras: daCidade.slice(0, FEIRAS_PERTO_DO_CEP) });
+        setMapCenter(daCidade[0].position);
+        setFeiraSelecionada(daCidade[0]);
         return;
       }
 
-      setFeiraSelecionada(null);
-      setMapCenter({ lat: local.latitude, lng: local.longitude });
+      const posicao = { lat: local.latitude, lng: local.longitude };
+      const maisPerto = feiras
+        .map((feira) => ({ ...feira, distancia: distanciaKm(posicao, feira.position) }))
+        .sort((a, b) => a.distancia - b.distancia)
+        .slice(0, FEIRAS_PERTO_DO_CEP);
+
+      setResultadoCep({ regiao, posicao, feiras: maisPerto });
+      setMapCenter(posicao);
+      // Já abre a feira mais perto do CEP.
+      setFeiraSelecionada(maisPerto[0] || null);
     } catch {
       setAviso('Não foi possível buscar o CEP agora. Tente novamente.');
     }
@@ -199,8 +283,14 @@ function MapPage() {
 
     // Feira nova que ainda não estava no mapa: entra agora.
     setFeiras((atuais) => (atuais.some((feira) => feira.id === encontrada.id) ? atuais : [...atuais, encontrada]));
+    setResultadoCep(null);
     setMapCenter(encontrada.position);
     setFeiraSelecionada(encontrada);
+  };
+
+  const escolherFeira = (feira) => {
+    setMapCenter(feira.position);
+    setFeiraSelecionada(feira);
   };
 
   return (
@@ -242,6 +332,11 @@ function MapPage() {
               />
             )}
 
+            {/* Local do CEP pesquisado */}
+            {resultadoCep?.posicao && (
+              <Marker position={resultadoCep.posicao} title={`CEP pesquisado: ${resultadoCep.regiao}`} />
+            )}
+
             {/* Marcadores das feiras */}
             {feiras.map((feira) => (
               <Marker
@@ -269,12 +364,60 @@ function MapPage() {
                     <p style={{ margin: '0 0 5px 0', fontSize: '12px', color: '#666' }}>{feiraSelecionada.dias}</p>
                   )}
                   <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#4caf50' }}>{feiraSelecionada.horario}</span>
+                  <a
+                    className={Styles.botaoGoogleMaps}
+                    href={linkGoogleMaps(feiraSelecionada)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink size={14} aria-hidden="true" />
+                    Abrir no Google Maps
+                  </a>
                 </div>
               </InfoWindow>
             )}
           </GoogleMap>
         ) : (
           <div className={Styles.loading}>Carregando Mapa de Feiras...</div>
+        )}
+
+        {resultadoCep && (
+          <aside className={Styles.painelCep} aria-label="Feiras perto do CEP">
+            <div className={Styles.topoPainelCep}>
+              <div>
+                <h2>Feiras perto de</h2>
+                <p>{resultadoCep.regiao}</p>
+              </div>
+              <button type="button" aria-label="Fechar lista de feiras" onClick={() => setResultadoCep(null)}>
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            {resultadoCep.feiras.length === 0 ? (
+              <p className={Styles.semFeiras}>Ainda não há feiras cadastradas perto deste CEP.</p>
+            ) : (
+              <ul>
+                {resultadoCep.feiras.map((feira) => (
+                  <li key={feira.id}>
+                    <button
+                      type="button"
+                      className={feiraSelecionada?.id === feira.id ? Styles.feiraAtiva : undefined}
+                      onClick={() => escolherFeira(feira)}
+                    >
+                      <MapPin size={16} aria-hidden="true" />
+                      <span>
+                        <strong>{feira.nome}</strong>
+                        <small>
+                          {feira.distancia != null && `${formatarDistancia(feira.distancia)} · `}
+                          {feira.descricao}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </aside>
         )}
       </div>
     </div>
