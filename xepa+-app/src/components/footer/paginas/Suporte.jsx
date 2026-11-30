@@ -16,7 +16,7 @@ const CANAIS = [
   },
   {
     icone: Sparkles,
-    titulo: 'Xep.AI',
+    titulo: 'Xepinha.IA',
     texto: 'A assistente virtual responde dúvidas rápidas sobre a plataforma a qualquer hora.',
   },
   {
@@ -67,7 +67,7 @@ function Suporte() {
         'Fale com a gente',
         'Dúvidas frequentes',
         'Suporte',
-        'Xep.AI',
+        'Xepinha.IA',
       ]}
       descricao="Encontre respostas rápidas ou fale com a equipe do Xepa+. Estamos aqui para feirantes e consumidores."
     >
@@ -173,7 +173,7 @@ function Suporte() {
                 Enviar mensagem
               </button>
               <Link to="/xep-ai" className={Styles.botaoSecundario}>
-                Conhecer a Xep.AI
+                Conhecer a Xepinha.IA
               </Link>
             </div>
           </form>

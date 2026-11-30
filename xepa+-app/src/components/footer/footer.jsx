@@ -9,7 +9,7 @@ const COLUNAS_PUBLICAS = [
   {
     titulo: 'Tecnologias e IA',
     links: [
-      { texto: 'Xep.AI', destino: '/xep-ai' },
+      { texto: 'Xepinha.IA', destino: '/xep-ai' },
       { texto: 'Contato e suporte', destino: '/suporte' },
     ],
   },
@@ -60,7 +60,7 @@ const COLUNAS_FEIRANTE = [
       { texto: 'Despesas', destino: '/adicionar-gasto' },
       { texto: 'Planilhas', destino: '/planilhas' },
       { texto: 'Sacar', destino: '/sacar' },
-      { texto: 'Xep.AI', destino: '/chat-ia' },
+      { texto: 'Xepinha.IA', destino: '/chat-ia' },
     ],
   },
   {

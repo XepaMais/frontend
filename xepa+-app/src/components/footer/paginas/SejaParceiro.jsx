@@ -85,7 +85,7 @@ function SejaParceiro() {
               </li>
               <li>
                 <Check size={20} aria-hidden="true" />
-                Ferramentas de gestão financeira e Xep.AI nos planos pagos
+                Ferramentas de gestão financeira e Xepinha.IA nos planos pagos
               </li>
               <li>
                 <Check size={20} aria-hidden="true" />
